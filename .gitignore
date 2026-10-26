@@ -1,0 +1,35 @@
+# Secrets and private local configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets.*
+wifi_config.*
+
+# Private recordings and database exports
+data/private/
+**/recordings/
+*.sql.gz
+*.dump
+
+# Build products and dependencies
+node_modules/
+dist/
+build/
+.pio/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+**/.supabase/
+**/supabase/.temp/
+**/supabase/.branches/
+
+# Local editor and generated temporary files
+.DS_Store
+Thumbs.db
+~$*
+*.tmp
+*.bak
+*_before_Amazon_revision.xlsx

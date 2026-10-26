@@ -1,0 +1,8 @@
+* text=auto
+*.md text eol=lf
+*.py text eol=lf
+*.csv text eol=lf
+*.xlsx binary
+*.stl binary
+*.f3d binary
+*.blend binary
