@@ -1,5 +1,7 @@
 # BOM 与采购
 
+> **下单前先看 [2026-10-26复核结果](purchase-check.md)：B01主板因PSRAM版本反馈冲突暂缓；麦克风须落实焊接。当前BOM不是无缺项的完整整机购物清单。**
+
 - [Excel采购表](MiniMate_BOM_2026-10-26.xlsx)：6个工作表，包含Amazon UK链接、焊接状态、预算和计划。
 - [核心器件CSV](MiniMate_BOM_2026-10-26.csv)：仅7项核心器件，不包含全部配件。
 - [完整设计中的BOM与预算](../docs/project-plan.md#4-硬件-bom-与购买链接)：可直接在GitHub查看。

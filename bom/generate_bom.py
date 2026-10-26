@@ -38,7 +38,10 @@ headers=['ID','阶段','器件','必须选的规格/变体','采购包数','已�
 ws.append(headers)
 for n,r in enumerate(core,2):
     id_,name,spec,pack,price,asin,assembly,delivery,note=r
-    ws.append([id_,'核心器件',name,spec,1,min(1,max(0,owned.get(id_,0))),f'=MAX(0,E{n}-F{n})',pack,price,f'=G{n}*I{n}',url(asin),assembly,delivery,note])
+    if id_ == 'B01':
+        note = '暂缓下单：2026-10-26复查，标题N16R8但2025-03-15已验证购买评价报告收到N16无PSRAM；不代表当前批次已证实错误，需先确认版本/旧板复用。' + note
+    stage = '暂缓：PSRAM待确认' if id_ == 'B01' else ('先落实焊接' if id_ == 'B03' else '原型采购候选')
+    ws.append([id_,stage,name,spec,1,min(1,max(0,owned.get(id_,0))),f'=MAX(0,E{n}-F{n})',pack,price,f'=G{n}*I{n}',url(asin),assembly,delivery,note])
     ws.cell(n,11).hyperlink=url(asin);ws.cell(n,11).style='Hyperlink'
     for col in (5,6,9):ws.cell(n,col).font=Font(color='1763A6')
     for col in (9,10):ws.cell(n,col).number_format='£0.00'
@@ -64,7 +67,7 @@ for r in [
 summary.append(['预算项目','GBP / 说明'])
 for r in [
  ('版本','2026-10-26 / Amazon UK链接版；页面检查价，未下单'),
- ('先看这里','本周到货优先版：核心£60.43，不是完整机器人成本；借用未确认，不能默认省掉配件/机械/焊接费用。'),
+ ('先看这里','下单复核：B01主板PSRAM版本反馈冲突暂缓，B03麦克风先落实焊接；核心£60.43保留历史预算，不是整机完整购物清单。详见purchase-check.md。'),
  ('核心7项全部新买，整包计价',60.43),
  ('核心7项随BOM可复用数量更新','=SUM(BOM!J2:J8)'),
  ('核心7项：现有S3确认可复用时','=B4-BOM!I2'),

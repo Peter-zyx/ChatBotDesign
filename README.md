@@ -6,6 +6,8 @@
 
 ## 从这里开始
 
+> 采购更新：[下单前复核](bom/purchase-check.md)。原B01主板链接暂缓，需确认PSRAM版本；其余器件按复核条件分批采购。
+
 - **[完整项目设计与讨论总结](docs/project-plan.md)**：需求、架构、BOM、尺寸、装配、课程要求、分工及验收清单。
 - **[BOM 与采购说明](bom/README.md)**：Excel、CSV、Amazon UK 直接链接和预算缺项。
 - **[模型与尺寸](model/README.md)**：当前2.8英寸方案的各部位占位和设计约束。
