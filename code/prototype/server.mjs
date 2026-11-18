@@ -1,3 +1,4 @@
+import { createMemoryStore } from './memory.mjs';
 import { robotPCM, pcmCRC } from './robot-audio.mjs';
 import http from 'node:http';
 import { readFile, writeFile, mkdir, rename } from 'node:fs/promises';
@@ -20,6 +21,12 @@ async function body(req, max = 16384) {
 async function object(req) { try { const v = JSON.parse((await body(req)).toString()); if (!v || Array.isArray(v) || typeof v !== 'object') throw 0; return v; } catch(e) { if (e.status) throw e; throw fail('请求格式错误。'); } }
 export async function createApp({ root = ROOT, providers, uiPort = 8787, devicePort = 8788, now = Date.now } = {}) {
   await mkdir(join(root, '.data'), { recursive: true, mode: 0o700 });
+  const memories = createMemoryStore(join(root, '.data/memory.sqlite'));
+  async function account() {
+    const session=(await providers.status()).session;
+    if(session?.status!=='connected'||!session.sharing||typeof session.profileId!=='string'||!session.profileId)throw fail('请先连接并授权 ChatGPT 账户。',401);
+    return session.profileId;
+  }
   const file = join(root, '.data/devices.json');
   let devices = {}, saveQueue = Promise.resolve(), busy = false, activeAbort;
   try { const saved = JSON.parse(await readFile(file, 'utf8')); for (const [id, d] of Object.entries(saved)) devices[id] = { ...d, lastSeen: 0, applied: 'OFFLINE', desired: 'IDLE', lease: 0 }; }
@@ -50,7 +57,7 @@ export async function createApp({ root = ROOT, providers, uiPort = 8787, deviceP
     try {
       secureUI(req);
       const path = new URL(req.url, 'http://localhost').pathname;
-      if (req.method === 'GET' && ['/','/app.js','/i18n.js','/style.css','/bootstrap'].includes(path)) {
+      if (req.method === 'GET' && ['/','/app.js','/i18n.js','/memory-ui.js','/face.js','/style.css','/bootstrap'].includes(path)) {
         if (path === '/bootstrap') return json(res, { token: csrf });
         const ext = path === '/' ? 'index.html' : path.slice(1);
         res.setHeader('Content-Type', ext.endsWith('.js') ? 'text/javascript' : ext.endsWith('.css') ? 'text/css' : 'text/html; charset=utf-8');
@@ -58,8 +65,22 @@ export async function createApp({ root = ROOT, providers, uiPort = 8787, deviceP
         return res.end(await readFile(join(ROOT, 'public', ext)));
       }
       if (req.method === 'GET' && path === '/api/status') return json(res, { ...await providers.status(), devices: visibleDevices(), hosts: hosts(), busy });
+      if (path === '/api/memory' || path === '/api/history') {
+        const owner=await account();
+        if(req.method==='GET') return json(res,path==='/api/memory'?{memories:memories.list(owner),profileId:owner}:{messages:memories.history(owner),profileId:owner});
+        if(req.method!=='POST')throw fail('Not found',404);
+        if(busy)throw fail('请先停止当前对话。',409);
+        const b=await object(req);
+        if(busy)throw fail('请先停止当前对话。',409);
+        if(await account()!==owner || b.profileId!==owner)throw fail('账户已改变，请重新发送。',409);
+        if(path==='/api/history') {if(b.action!=='clear')throw fail('操作无效。');memories.clear(owner);}
+        else if(b.action==='save')memories.save(owner,b.content,b.id);
+        else if(b.action==='delete')memories.remove(owner,b.id);
+        else throw fail('操作无效。');
+        return json(res,{ok:true});
+      }
       if (req.method === 'GET' && path === '/api/models') return json(res, { models: await providers.models() });
-      if (req.method === 'POST' && path === '/api/login') { const b = await object(req); providers.login(b.reconsent === true); return json(res, { ok: true }); }
+      if (req.method === 'POST' && path === '/api/login') { if(busy)throw fail('请先停止当前对话。',409); const b = await object(req); providers.login(b.reconsent === true); return json(res, { ok: true }); }
       if (req.method === 'POST' && path === '/api/cancel-login') { providers.cancelLogin(); return json(res, { ok: true }); }
       if (req.method === 'POST' && path === '/api/logout') { if (busy) throw fail('请先停止当前对话。',409); await providers.logout(); return json(res,{ok:true}); }
       if (req.method === 'POST' && path === '/api/devices') {
@@ -107,11 +128,24 @@ export async function createApp({ root = ROOT, providers, uiPort = 8787, deviceP
           if (b.webSearch !== undefined && typeof b.webSearch !== 'boolean') throw fail('搜索选项无效。');
           if(b.reasoning!==undefined && !['low','medium'].includes(b.reasoning))throw fail('回复方式无效。');
           if(b.stream!==undefined && typeof b.stream!=='boolean')throw fail('流式选项无效。');
+          const owner=await account();
+          if(b.profileId!==undefined && b.profileId!==owner)throw fail('账户已改变，请重新发送。',409);
+          const userText=b.messages.at(-1).content;
+          if(b.language!==undefined && !['zh','en'].includes(b.language))throw fail('操作无效。');
+          const recent=memories.history(owner,4,true).map(({role,content})=>({role,content}));
+          // The server owns history; browser-supplied earlier turns are never trusted or persisted.
+          while(recent.length && recent.reduce((n,m)=>n+m.content.length,0)+userText.length>14000)recent.splice(0,2);
+          const input=[...recent,{role:'user',content:userText}];
           const emit=data=>{if(!res.destroyed)res.write(JSON.stringify(data)+'\n');};
           if(b.stream){res.writeHead(200,{'Content-Type':'application/x-ndjson; charset=utf-8','Cache-Control':'no-store'});res.flushHeaders();}
           try{
-            const result = await providers.respond(b.model,b.messages,controller.signal,b.webSearch !== false,b.reasoning || 'low',b.stream?delta=>emit({type:'delta',text:delta}):undefined);
+            const local=memories.command(owner,userText,b.language);
+            const result = local || await providers.respond(b.model,input,controller.signal,b.webSearch !== false,b.reasoning || 'low',b.stream?delta=>emit({type:'delta',text:delta}):undefined,memories.context(owner,userText));
             const answer=typeof result==='string'?{text:result}:result;
+            controller.signal.throwIfAborted();
+            if(await account()!==owner)throw fail('账户已改变，请重新发送。',409);
+            controller.signal.throwIfAborted();
+            if(!local)memories.append(owner,userText,answer);
             if(b.stream){emit({type:'result',...answer});return res.end();}
             return json(res,answer);
           }catch(e){if(!b.stream)throw e;emit({type:'error',error:controller.signal.aborted?'已停止或请求超时。':e.message||'回复失败。'});return res.end();}
@@ -146,7 +180,7 @@ export async function createApp({ root = ROOT, providers, uiPort = 8787, deviceP
   ui.headersTimeout = device.headersTimeout = 10000;
   await new Promise((resolve,reject) => {ui.once('error',reject);ui.listen(uiPort,'127.0.0.1',resolve);});
   try { await new Promise((resolve,reject) => {device.once('error',reject);device.listen(devicePort,'0.0.0.0',resolve);}); } catch(e) { ui.close(); throw e; }
-  return { ui, device, async close() { activeAbort?.abort(); await Promise.all([ui,device].map(s=>new Promise(r=>{s.close(r);s.closeAllConnections();}))); } };
+  return { ui, device, async close() { activeAbort?.abort(); await Promise.all([ui,device].map(s=>new Promise(r=>{s.close(r);s.closeAllConnections();}))); memories.close(); } };
 }
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const providers = await createProviders(ROOT);

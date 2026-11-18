@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { createApp } from '../server.mjs';
 test('device ownership, command acknowledgement, timeout recovery, and private dashboard',async()=>{
  const root=await mkdtemp(join(tmpdir(),'mm-test-'));let clock=100000;
- const p={status:async()=>({session:{status:'disconnected',sharing:false},sttReady:true}),models:async()=>[],transcribe:async()=> '测试语音',respond:async()=> '测试回复'};
+ const p={status:async()=>({session:{status:'connected',sharing:true,profileId:'test'},sttReady:true}),models:async()=>[],transcribe:async()=> '测试语音',respond:async()=> '测试回复'};
  const app=await createApp({root,providers:p,uiPort:0,devicePort:0,now:()=>clock});
  const ui=`http://127.0.0.1:${app.ui.address().port}`,dev=`http://127.0.0.1:${app.device.address().port}`;
  try{
@@ -37,7 +37,7 @@ test('device ownership, command acknowledgement, timeout recovery, and private d
 test('concurrent requests rejected and Stop aborts a pending model call',async()=>{
  const root=await mkdtemp(join(tmpdir(),'mm-cancel-'));let started;
  const began=new Promise(r=>started=r);
- const app=await createApp({root,uiPort:0,devicePort:0,providers:{status:async()=>({}),respond:async(_m,_v,signal)=>{started();await new Promise((_,reject)=>signal.addEventListener('abort',()=>reject(new DOMException('Aborted','AbortError')),{once:true}));}}});
+ const app=await createApp({root,uiPort:0,devicePort:0,providers:{status:async()=>({session:{status:'connected',sharing:true,profileId:'test'}}),respond:async(_m,_v,signal)=>{started();await new Promise((_,reject)=>signal.addEventListener('abort',()=>reject(new DOMException('Aborted','AbortError')),{once:true}));}}});
  try{
  const url=`http://127.0.0.1:${app.ui.address().port}`;
  const {token}=await(await fetch(url+'/bootstrap')).json();
@@ -52,7 +52,7 @@ test('concurrent requests rejected and Stop aborts a pending model call',async()
 test('search preference and citation metadata survive the API boundary',async()=>{
  const root=await mkdtemp(join(tmpdir(),'mm-search-'));let enabled,effort;
  const result={text:'官方来源',searched:true,citations:[{url:'https://example.com',title:'Source',start_index:0,end_index:4}]};
- const app=await createApp({root,uiPort:0,devicePort:0,providers:{respond:async(_m,_v,_s,search,reasoning)=>{enabled=search;effort=reasoning;return result;}}});
+ const app=await createApp({root,uiPort:0,devicePort:0,providers:{status:async()=>({session:{status:'connected',sharing:true,profileId:'test'}}),respond:async(_m,_v,_s,search,reasoning)=>{enabled=search;effort=reasoning;return result;}}});
  try{
  const url=`http://127.0.0.1:${app.ui.address().port}`;
  const {token}=await(await fetch(url+'/bootstrap')).json();
@@ -79,7 +79,7 @@ test('speech requires valid local requests and returns uncacheable WAV',async()=
 test('streamed replies deliver deltas before completion and surface model errors',async()=>{
  const root=await mkdtemp(join(tmpdir(),'mm-stream-'));let release;
  const gate=new Promise(r=>release=r);
- const app=await createApp({root,uiPort:0,devicePort:0,providers:{respond:async(_m,m,_s,_w,_r,onDelta)=>{onDelta('First words');await gate;if(m[0].content==='fail')throw new Error('test failure');return {text:'First words complete',searched:false,citations:[]};}}});
+ const app=await createApp({root,uiPort:0,devicePort:0,providers:{status:async()=>({session:{status:'connected',sharing:true,profileId:'test'}}),respond:async(_m,m,_s,_w,_r,onDelta)=>{onDelta('First words');await gate;if(m.at(-1).content==='fail')throw new Error('test failure');return {text:'First words complete',searched:false,citations:[]};}}});
  try{
  const url=`http://127.0.0.1:${app.ui.address().port}`,{token}=await(await fetch(url+'/bootstrap')).json();
  const post=content=>fetch(url+'/api/reply',{method:'POST',headers:{'X-MiniMate-Token':token,'Content-Type':'application/json'},body:JSON.stringify({model:'m',messages:[{role:'user',content}],stream:true})});

@@ -8,7 +8,7 @@ The UI never fabricates a model reply, transcription, device identity or heartbe
 ## Start on this Mac
 
 Double-click `start.command`, or `npm start`, then open <http://localhost:8787> in **Chrome or Edge**.
-Use `npm run setup` on a fresh Apple Silicon Mac (Node >=22.12, Homebrew required).
+Use `npm run setup` on a fresh Apple Silicon Mac (Node >=22.13, Homebrew required).
 Setup downloads the official SDK at the pinned revision and Whisper's multilingual small model (~465 MiB).
 Existing Arduino sketches are preserved. Dependencies and private data are gitignored.
 
@@ -124,3 +124,16 @@ For a model-independent steady-tone comparison, enter `DIAG A`, wait for radio o
 
 ### Interface language
 Use the header’s 中文 / EN switch to change the interface language without reloading. The selection is saved in this browser. Controls, device status, pairing guidance and known local errors follow the selected language; conversation content, input drafts, device names and model/voice selections are preserved. This does not change the assistant’s response-language instructions.
+
+### Explicit long-term memory and persistent chat
+
+No ESP32 connection is needed. SQLite stores text in `.data/memory.sqlite` (gitignored, owner-only file permissions, not encrypted at rest). Node >=22.13 is required for built-in SQLite without the experimental flag. Records are isolated by the SDK login profile ID; reconnecting an existing profile keeps its data, while registering a new profile does not migrate old data.
+
+Use the bilingual Memory panel to add, edit or delete notes, or send `记住：我喜欢简短的回答` / `Remember that I prefer short answers`, `忘掉：简短的回答` / `Forget concise answers`, or `你记得我什么` / `What do you remember about me?`. These explicit commands are handled locally, not inferred from model output. Partial matches delete only when unambiguous; otherwise use the panel. Updating or deleting a note also removes chat turns containing its exact old text. Paraphrases may remain: clear chat separately if needed. Passwords and other secrets should not be added as memories.
+
+Only completed exchanges are persisted. The latest 100 exchanges are restored in the UI after refresh/restart. The server supplies the last four ordinary exchanges plus up to eight saved notes (3,000-character budget, keyword-ranked with recent-note fallback) to the model. The browser cannot inject earlier history or select another account's store. Clear chat deletes that profile's chat records but keeps saved notes; disconnecting hides data without deleting it. Unsent drafts are not persisted. Existing chats from before this feature cannot be recovered after they have already been closed.
+
+This first version has no automatic fact extraction, semantic search, rolling summaries or cloud sync. Memory retrieval makes relevant data available to the model, not a guarantee that every detail will be used correctly. Tests use temporary profiles and mocked model responses to cover persistence, isolation, context injection, deletion and failure behavior without consuming account quota.
+
+### Expressive MiniMate face
+The web face now uses the approved original canvas study (see `docs/previews/minimate-face-study` at the repository root). Listening tilts and opens the eyes, thinking alternates their movement, speaking animates a small mouth, and happy/curious states have distinct silhouettes. It follows existing conversation states, supports pointer gaze while idle and respects reduced-motion preferences. Mouth movement indicates playback state; it is not audio-amplitude or phoneme lip sync. ESP32 face rendering is unchanged and needs a separate firmware adaptation.

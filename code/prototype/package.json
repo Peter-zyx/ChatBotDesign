@@ -8,7 +8,7 @@
     "setup": "bash scripts/setup.sh"
   },
   "engines": {
-    "node": ">=22.12"
+    "node": ">=22.13"
   },
   "dependencies": {
     "kokoro-js": "1.2.1"

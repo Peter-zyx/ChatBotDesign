@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {readFile} from 'node:fs/promises';
-const source=(await readFile(new URL('../public/app.js',import.meta.url),'utf8')).replace("import { initI18n } from './i18n.js';", 'const initI18n = () => {};');
+const source=(await readFile(new URL('../public/app.js',import.meta.url),'utf8')).replace("import { initI18n } from './i18n.js';", 'const initI18n = () => {};').replace("import { createFace } from './face.js';", 'const createFace = () => ({setState(){}});').replace("import { createMemoryUI } from './memory-ui.js';", 'const createMemoryUI = () => ({sync:async()=>{},controls(){},isReady:()=>true,profileId:()=>"test",reload:async()=>{}});');
 const deferred=()=>{let resolve;const promise=new Promise(r=>resolve=r);return {promise,resolve};};
 async function harness(){
  const nodes=new Map(),calls=[],recorders=[],streams=[],transcriptions=[];

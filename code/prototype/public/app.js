@@ -1,3 +1,5 @@
+import { createFace } from './face.js';
+import { createMemoryUI } from './memory-ui.js';
 import { initI18n } from './i18n.js';
 initI18n();
 const $ = id => document.getElementById(id);
@@ -7,6 +9,14 @@ let neuralAudio, neuralUrl, robotPlayback=false;
 let capture=null, captureStage='idle', stopping=false;
 let autoBackendUrl='';
 let serialPort, serialReader, serialWriter, boardId='', serialTask, serialBuffer='', resolveConfig;
+const memoryUI=createMemoryUI({api,renderHistory:restoreHistory,isBusy:()=>working||stopping,onReady:()=>buttons()});
+function restoreHistory(messages){
+  history=messages.map(({role,content})=>({role,content}));
+  if(!messages.length && document.querySelector('.welcome'))return;
+  $('messages').replaceChildren();
+  for(const m of messages)message(m.role,m.content,m.citations||[],m.searched||false);
+}
+const faceRenderer=createFace($('face'));
 const labels={IDLE:'待机',CURIOUS:'好奇',LISTENING:'正在聆听',THINKING:'正在思考',SPEAKING:'正在说话',HAPPY:'开心',SLEEP:'休息',OFFLINE:'离线'};
 function notice(text=''){ $('notice').textContent=text; $('notice').hidden=!text; }
 async function api(path, options={}) {
@@ -15,7 +25,7 @@ async function api(path, options={}) {
   const res=await fetch('/api'+path,{...options,headers}); const data=await res.json();
   if(!res.ok)throw new Error(data.error || '请求失败'); return data;
 }
-function setFace(state){currentState=state;$('face').dataset.state=state;$('faceLabel').textContent=labels[state];}
+function setFace(state){currentState=state;$('face').dataset.state=state;faceRenderer.setState(state);$('faceLabel').textContent=labels[state];}
 async function state(state){setFace(state);if(deviceId)await api('/state',{method:'POST',json:{id:deviceId,state}});}
 function buttons(){
   $('record').disabled=working || stopping || !status?.sttReady;
@@ -25,13 +35,13 @@ function buttons(){
   $('useTyping').hidden=!capturing;$('useTyping').disabled=stopping;
   $('draft').readOnly=capturing;
   $('cancel').textContent=capturing?'放弃录音':'停止回复';
-  $('send').disabled=working || stopping || !$('draft').value.trim() || !status?.session?.sharing || !$('model').value;
+  $('send').disabled=working || stopping || !$('draft').value.trim() || !status?.session?.sharing || !$('model').value || !memoryUI.isReady();
   $('cancel').hidden=!working;$('clear').disabled=working;
   $('login').disabled=status?.loginRunning || working;
   $('audioOutput').disabled=working;$('robotVolume').disabled=working;$('model').disabled=working;$('reasoning').disabled=working;$('previewVoice').disabled=working;$('voice').disabled=working;$('voiceRate').disabled=working;$('webSearch').disabled=working;
   $('deviceSelect').disabled=working;
   document.querySelectorAll('[data-face]').forEach(b=>b.disabled=working);
-  $('pairOpen').disabled=working;
+  $('pairOpen').disabled=working;memoryUI.controls();
 }
 function phase(text){$('phase').textContent=text;}
 function message(role,text,citations=[],searched=false){
@@ -65,6 +75,7 @@ async function refresh(){
       autoBackendUrl=status.hosts[0];
     }
     const s=status.session;
+    await memoryUI.sync(s);
     $('accountBadge').textContent=s.sharing?'套餐已授权':s.status==='connected'?'未授权套餐':s.status==='connecting'?'等待授权':'未连接';
     $('accountBadge').className='tag'+(s.sharing?' online':'');
     $('accountText').textContent=s.sharing?`${s.identity?.email || s.profileLabel || '账号已连接'} · 正在使用 ChatGPT 套餐`:s.status==='connected'?'已登录，请重新授权允许使用套餐。':'使用你的 ChatGPT 账号授权。无需填写 API key。';
@@ -153,7 +164,7 @@ async function reply(text,id){
   const caption=document.createElement('small');caption.dataset.ui='';caption.textContent='MINIMATE · 正在回复';const content=document.createElement('span');preview.append(caption,content);removeWelcome();$('messages').append(preview);
   let result;
   try{
-    const res=await fetch('/api/reply',{method:'POST',headers:{'X-MiniMate-Token':token,'Content-Type':'application/json'},body:JSON.stringify({model:$('model').value,messages,webSearch:$('webSearch').checked,reasoning:$('reasoning').value,stream:true}),signal:controller.signal});
+    const res=await fetch('/api/reply',{method:'POST',headers:{'X-MiniMate-Token':token,'Content-Type':'application/json'},body:JSON.stringify({model:$('model').value,messages:[{role:'user',content:text}],webSearch:$('webSearch').checked,reasoning:$('reasoning').value,stream:true,language:document.documentElement?.lang==='en'?'en':'zh',profileId:memoryUI.profileId()}),signal:controller.signal});
     if(!res.ok)throw new Error((await res.json()).error||'回复失败');
     const reader=res.body.getReader(),decoder=new TextDecoder();let buffer='';
     const event=line=>{if(!line.trim())return;const e=JSON.parse(line);if(e.type==='error')throw new Error(e.error);if(e.type==='delta' && id===turn){content.textContent+=e.text;$('messages').scrollTop=$('messages').scrollHeight;}if(e.type==='result')result=e;};
@@ -162,7 +173,7 @@ async function reply(text,id){
   }catch(e){if(content.textContent)caption.textContent='MINIMATE · 未完成';else preview.remove();throw e;}
   const {text:answer,citations=[],searched=false}=result;
   if(id!==turn)return;
-  history=[...messages,{role:'assistant',content:answer}];removeWelcome();message('assistant',answer,citations,searched);await play(answer,id);
+  history=[...messages,{role:'assistant',content:answer}];removeWelcome();message('assistant',answer,citations,searched);if(result.memoryChanged)await memoryUI.reload();await play(result.speechText||answer,id);
 }
 $('send').onclick=async()=>{
   const text=$('draft').value.trim();if(!text || working || stopping)return;captureStage='idle';
@@ -208,7 +219,7 @@ $('restartRecord').onclick=async()=>{if(stopping)return;await stopAll();$('draft
 $('useTyping').onclick=async()=>{if(stopping)return;await stopAll();notice('录音已放弃，没有发送。现在可以直接打字。');phase('编辑文字');$('draft').focus();};
 $('draft').oninput=buttons;
 $('cancel').onclick=stopAll;
-$('clear').onclick=()=>{history=[];$('messages').replaceChildren();notice();};
+$('clear').onclick=()=>memoryUI.clear();
 $('login').onclick=async()=>{try{await api('/login',{method:'POST',json:{reconsent:status?.session?.status==='connected'}});await refresh();}catch(e){notice(e.message);}};
 $('cancelLogin').onclick=async()=>{await api('/cancel-login',{method:'POST'});await refresh();};
 $('logout').onclick=async()=>{try{await api('/logout',{method:'POST'});history=[];await refresh();}catch(e){notice(e.message);}};

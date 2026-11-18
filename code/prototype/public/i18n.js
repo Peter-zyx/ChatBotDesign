@@ -1,4 +1,6 @@
 export const translations = {
+  "说话": "Speak",
+  "疑惑": "Curious",
   "MiniMate · 对话实验室": "MiniMate · Conversation",
   "Wi-Fi 联动": "Wi-Fi link",
   "准备就绪": "Ready",
@@ -185,7 +187,28 @@ export const translations = {
   "机器人单次语音最长 60 秒，请缩短回答。": "Robot audio is limited to 60 seconds. Try a shorter reply.",
   "机器人音量应为 5%–50%。": "Robot volume must be between 5% and 50%.",
   "语音合成忙，请稍候。": "Speech synthesis is busy. Please wait.",
-  "语音引擎异常，请重试。": "Speech engine error. Please try again."
+  "语音引擎异常，请重试。": "Speech engine error. Please try again.",
+  "记忆": "Memory",
+  "记忆内容": "Memory content",
+  "保存记忆": "Save memory",
+  "更新记忆": "Update memory",
+  "取消编辑": "Cancel edit",
+  "编辑": "Edit",
+  "删除": "Delete",
+  "连接账户后即可使用长期记忆。": "Connect your account to use long-term memory.",
+  "只保存你明确要求记住的内容。相关记忆会随请求发送给模型。": "Only explicitly saved facts are remembered. Relevant memories are sent to the model with your requests.",
+  "例如：我喜欢简短的回答。": "For example: I prefer short answers.",
+  "也可以说「记住……」「忘掉……」或「你记得我什么」。聊天记录保存在本机，刷新后恢复最近 100 轮。": "You can also say \u201cRemember\u2026\u201d, \u201cForget\u2026\u201d or \u201cWhat do you remember about me?\u201d. Chats are saved locally; the latest 100 exchanges are restored.",
+  "删除这条记忆？包含其原文的聊天记录也会移除；其他改写或引用需要另行清空对话。": "Delete this memory and chat entries containing its exact text? Clear chat separately to remove other paraphrases or references.",
+  "清空当前账户的聊天记录？长期记忆会保留。": "Clear this account\u2019s chat history? Saved memories will be kept.",
+  "记忆内容应为 1–600 个字符。": "Memory must contain 1\u2013600 characters.",
+  "记忆不存在。": "Memory not found.",
+  "这条记忆已经存在。": "This memory already exists.",
+  "最多保存 100 条记忆，请先整理。": "Up to 100 memories can be saved. Remove unused entries first.",
+  "请先连接并授权 ChatGPT 账户。": "Connect and authorise your ChatGPT account first.",
+  "操作无效。": "Invalid action.",
+  "账户已改变，请重新发送。": "Account changed. Please try again.",
+  "请明确要忘掉的记忆内容。": "Specify which memory to forget."
 };
 
 // Match complete UI messages; captured account/device values remain untouched.
