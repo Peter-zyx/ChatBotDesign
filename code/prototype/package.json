@@ -1,0 +1,19 @@
+{
+  "name": "minimate-prototype",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test test/*.test.mjs",
+    "setup": "bash scripts/setup.sh"
+  },
+  "engines": {
+    "node": ">=22.12"
+  },
+  "dependencies": {
+    "kokoro-js": "1.2.1"
+  },
+  "overrides": {
+    "sharp": "^0.35.5"
+  }
+}
