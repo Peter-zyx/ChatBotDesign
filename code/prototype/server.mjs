@@ -50,7 +50,7 @@ export async function createApp({ root = ROOT, providers, uiPort = 8787, deviceP
     try {
       secureUI(req);
       const path = new URL(req.url, 'http://localhost').pathname;
-      if (req.method === 'GET' && ['/','/app.js','/style.css','/bootstrap'].includes(path)) {
+      if (req.method === 'GET' && ['/','/app.js','/i18n.js','/style.css','/bootstrap'].includes(path)) {
         if (path === '/bootstrap') return json(res, { token: csrf });
         const ext = path === '/' ? 'index.html' : path.slice(1);
         res.setHeader('Content-Type', ext.endsWith('.js') ? 'text/javascript' : ext.endsWith('.css') ? 'text/css' : 'text/html; charset=utf-8');

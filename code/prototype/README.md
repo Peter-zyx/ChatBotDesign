@@ -121,3 +121,6 @@ Final keeps the latest downloaded PCM in PSRAM (replaced by the next speech, los
 For a model-independent steady-tone comparison, enter `DIAG A`, wait for radio off, then send `FIXED`: 440 Hz for 5 seconds, fixed PCM peak 1200/32767, with 20 ms edge ramps only. This is a low-level diagnostic, not proof of clean output at all speech amplitudes/frequencies. `DIAG OFF` restores Wi-Fi and animation after completion.
 
 `FIXED` now precomputes all 120000 stereo frames (480000 bytes in PSRAM), then submits one I2S write with a seven-second timeout. Frequency, gain and edge ramps match the previous chunk-generated tone. The log records bytes accepted, driver error and write elapsed time; these are not physical audio-quality or definitive DMA-underrun measurements. This bounded diagnostic may take up to seven seconds to respond to STOP during the blocking write; ordinary speech playback is unchanged.
+
+### Interface language
+Use the header’s 中文 / EN switch to change the interface language without reloading. The selection is saved in this browser. Controls, device status, pairing guidance and known local errors follow the selected language; conversation content, input drafts, device names and model/voice selections are preserved. This does not change the assistant’s response-language instructions.

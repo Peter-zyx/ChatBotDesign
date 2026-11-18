@@ -1,3 +1,5 @@
+import { initI18n } from './i18n.js';
+initI18n();
 const $ = id => document.getElementById(id);
 let token, deviceId = localStorage.getItem('minimate-device') || '', currentState='IDLE', history=[], working=false, recording=false;
 let recorder, stream, chunks=[], recordingTimer, countdown, turn=0, controller, timerStarted, status, modelsProfile='', modelLoading=false;
@@ -34,14 +36,14 @@ function buttons(){
 function phase(text){$('phase').textContent=text;}
 function message(role,text,citations=[],searched=false){
   const bubble=document.createElement('div');bubble.className='bubble '+role;
-  const name=document.createElement('small');name.textContent=role==='user'?'你':'MINIMATE';bubble.append(name);
+  const name=document.createElement('small');name.dataset.ui='';name.textContent=role==='user'?'你':'MINIMATE';bubble.append(name);
   // Render only plain text and HTTP(S) Markdown links, never model-supplied HTML.
   let pos=0;for(const match of text.matchAll(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g)){
     bubble.append(document.createTextNode(text.slice(pos,match.index)));const a=document.createElement('a');a.href=match[2];a.textContent=match[1];a.target='_blank';a.rel='noopener noreferrer';bubble.append(a);pos=match.index+match[0].length;
   }bubble.append(document.createTextNode(text.slice(pos)));
-  if(role==='assistant'){const b=document.createElement('button');b.className='replay textbutton';b.textContent='↻ 再听一次';b.onclick=()=>{if(!working){working=true;buttons();play(text,++turn);}};bubble.append(b);}
+  if(role==='assistant'){const b=document.createElement('button');b.className='replay textbutton';b.dataset.ui='';b.textContent='↻ 再听一次';b.onclick=()=>{if(!working){working=true;buttons();play(text,++turn);}};bubble.append(b);}
   if(role==='assistant'){
-    const sources=document.createElement('div');sources.className='small';sources.textContent=searched?(citations.length?'已联网检索 · 来源：':'已联网检索'):'本次未使用联网搜索';
+    const sources=document.createElement('div');sources.className='small';const sourceLabel=document.createElement('span');sourceLabel.dataset.ui='';sources.append(sourceLabel);sourceLabel.textContent=searched?(citations.length?'已联网检索 · 来源：':'已联网检索'):'本次未使用联网搜索';
     for(const c of citations){if(!/^https?:\/\//.test(c.url))continue;const a=document.createElement('a');a.href=c.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=' '+(c.title||new URL(c.url).hostname);sources.append(a);}
     bubble.append(sources);
   }
@@ -148,7 +150,7 @@ async function reply(text,id){
   phase('GPT 正在回复');await state('THINKING');
   const messages=[...history.slice(-8),{role:'user',content:text}];
   const preview=document.createElement('div');preview.className='bubble assistant';
-  const caption=document.createElement('small');caption.textContent='MINIMATE · 正在回复';const content=document.createElement('span');preview.append(caption,content);removeWelcome();$('messages').append(preview);
+  const caption=document.createElement('small');caption.dataset.ui='';caption.textContent='MINIMATE · 正在回复';const content=document.createElement('span');preview.append(caption,content);removeWelcome();$('messages').append(preview);
   let result;
   try{
     const res=await fetch('/api/reply',{method:'POST',headers:{'X-MiniMate-Token':token,'Content-Type':'application/json'},body:JSON.stringify({model:$('model').value,messages,webSearch:$('webSearch').checked,reasoning:$('reasoning').value,stream:true}),signal:controller.signal});
