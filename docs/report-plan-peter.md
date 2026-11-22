@@ -4,7 +4,7 @@ DESE71003 — Sensing and Internet of Things。状态截至 2026-11-22，固件�
 
 **建议题目**　*MiniMate: Designing and Evaluating Hands-Free Voice Interaction on a Desktop Robot*
 
-**主问题**　当用户说“Hey Jarvis，现在Time?”时，MiniMate 能多可靠地听到唤醒词、收全问题、判断话轮结束，并通过实体喇叭及时回答？如果机器人追问，用户能否直接接着说？报告以一次完整对话贯穿设计、实现与评价。
+**主问题**　当用户说“Hey Jarvis, what time is it in London?”时，MiniMate 能多可靠地听到唤醒词、收全问题、判断话轮结束，并通过实体喇叭及时回答？如果机器人追问，用户能否直接接着说？报告以一次完整对话贯穿设计、实现与评价。
 
 **辅助问题**　对话发生在不同光照与声音环境中。LDR 如何调节眼睛的像素亮度？暗处仍有人说话时，光声联合判断能否减少误入休息表情？这部分用约一周的双传感器数据和受控片段评价环境反馈。唤醒词识别和语音判停依赖音频。
 
