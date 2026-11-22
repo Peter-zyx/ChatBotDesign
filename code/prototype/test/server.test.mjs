@@ -17,6 +17,11 @@ test('device ownership, command acknowledgement, timeout recovery, and private d
   assert.equal((await fetch(dev+'/api/status')).status,404);
   assert.equal((await req('/devices',{id:'bogus'})).status,400);
   const pair=await (await req('/devices',{id:'MM-123456ABCDEF',name:'test'})).json();
+  assert.equal((await (await req('/status')).json()).devices[0].wakeGreeting,'How can I help you, sir?');
+  assert.equal((await req('/wake-name',{id:pair.id,name:'Peter',greeting:'a'.repeat(121)})).status,400);
+  assert.equal((await req('/wake-name',{id:pair.id,name:'Peter',greeting:''})).status,200);
+  assert.equal((await (await req('/status')).json()).devices[0].wakeGreeting,'');
+  assert.equal(JSON.parse(await readFile(join(root,'.data/devices.json'),'utf8'))[pair.id].greeting.text,'');
   const poll=(secret=pair.token,applied='IDLE')=>fetch(dev+'/device/poll',{method:'POST',headers:{Authorization:'Bearer '+secret,'Content-Type':'application/json'},body:JSON.stringify({id:pair.id,applied})});
   assert.equal((await poll('wrong')).status,401);
   let st=await (await req('/status')).json();assert.equal(st.devices[0].online,false);

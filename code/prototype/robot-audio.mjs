@@ -1,3 +1,19 @@
+import {execFile} from 'node:child_process';
+import {promisify} from 'node:util';
+
+export async function encodeRobotMP3(pcm,signal){
+ const task=promisify(execFile)('/opt/homebrew/bin/ffmpeg',[
+   '-hide_banner','-loglevel','error','-f','s16le','-ar','24000','-ac','1','-i','pipe:0',
+   '-codec:a','libmp3lame','-b:a','64k','-write_xing','0','-id3v2_version','0','-f','mp3','pipe:1'
+ ],{signal,encoding:'buffer',timeout:15000,maxBuffer:1024*1024});
+ // An aborted encoder may close stdin while Node is still writing PCM.
+ task.child.stdin.on('error',()=>{});
+ task.child.stdin.end(pcm);
+ const {stdout}=await task;
+ if(!stdout.length || stdout.length%192)throw new Error('语音编码失败。');
+ return stdout;
+}
+
 // Preserve Kokoro's 24 kHz samples; only apply a bounded playback gain.
 export function robotPCM(wav,volume=0.12){
  if(!Buffer.isBuffer(wav)||wav.length<44||wav.toString('ascii',0,4)!=='RIFF'||wav.toString('ascii',8,12)!=='WAVE')throw new Error('无效的语音 WAV。');

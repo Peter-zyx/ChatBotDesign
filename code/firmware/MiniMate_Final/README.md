@@ -5,7 +5,7 @@ Based on the existing `MiniMate_WiFi` screen/provisioning code and the user-conf
 
 ## Upload
 
-Open `~/Documents/Arduino/MiniMate_Final/MiniMate_Final.ino` in Arduino IDE.
+Open this directory’s `MiniMate_Final.ino` in Arduino IDE; keep all accompanying header files alongside it.
 
 - ESP32S3 Dev Module, Flash 16MB, OPI PSRAM.
 - USB CDC On Boot Enabled; USB Mode Hardware CDC and JTAG.
@@ -26,7 +26,7 @@ Open `~/Documents/Arduino/MiniMate_Final/MiniMate_Final.ino` in Arduino IDE.
 | MAX98357A | LRC/WS | GPIO15 |
 | MAX98357A | DIN | GPIO16 |
 
-Keep the already-working power wiring. Initial quiet-tone configuration uses amplifier VIN and SD at 3V3, GAIN unconnected, and common ESP32/amplifier ground. Speaker goes between amplifier OUT+ and OUT− only, never ground. Power rails must actually be connected; top/bottom rails are not assumed internally joined. This is not a full-power audio supply design. Microphone is not initialized.
+Keep the already-working power wiring. Initial quiet-tone configuration uses amplifier VIN and SD at 3V3, GAIN unconnected, and common ESP32/amplifier ground. Speaker goes between amplifier OUT+ and OUT− only, never ground. Power rails must actually be connected; top/bottom rails are not assumed internally joined. This is not a full-power audio supply design. For microphone and LDR wiring see [Functions by Peter](../../../docs/functions-by-peter.md).
 
 ## First test (no Wi-Fi required)
 
@@ -69,7 +69,7 @@ NVS namespace and protocol are unchanged, so an existing Wi-Fi/server/token conf
 
 Audio playback owns I2S in a separate task. The main loop owns all SPI/display operations. The Wi-Fi task only updates an atomic desired state. I2S silence drains the configured DMA queue before the SPEAKING override ends.
 
-**Scope:** This version plays generated test tones locally and follows web expression commands over Wi-Fi. It does not yet download speech audio or play GPT replies through the physical speaker. The web app still speaks through the computer. Networking remains the existing private-LAN HTTP prototype, not an internet/TLS deployment.
+The current prototype plays GPT replies on the physical speaker over a private LAN. See [Functions by Peter](../../../docs/functions-by-peter.md) for the current feature list.
 
 ## Wi-Fi diagnostics
 
@@ -84,3 +84,18 @@ Stop on the webpage cancels the queued job. Playback overrides screen state only
 ### Intermittent crackle diagnostic revision
 
 Audio now uses the ESP-IDF standard I2S driver directly (same Philips I2S format, pins and 24 kHz rate), with 8 × 480-frame DMA buffers (160 ms), 256-frame writes and audio-task priority 4. End-of-playback silence drains 4096 frames, more than the 3840-frame DMA capacity. A 5 ms start/end envelope avoids hard utterance boundaries. `MM_AUDIO_TIMING` reports the maximum inter-write gap and blocking write duration; these are scheduling diagnostics, not a direct DMA-underrun counter. Downloaded PCM must match the backend's `X-Audio-CRC32`; otherwise it is rejected. `MM_AUDIO_CRC` also records download duration. These changes address plausible software causes, not a confirmed electrical diagnosis.
+
+## Black-and-white face revision
+
+`minimate-final-face-v2` ports the approved web face to the existing ILI9341 canvas: rounded eyes, tilted listening/curious poses, alternating thinking eyes, smiling arcs, blinking, and a small speaking mouth. State changes blend over time. Idle gaze drifts gently because the physical display has no mouse pointer. Sleep and offline use flattened eyes; offline is dim gray. Mouth motion indicates playback, not phoneme lip sync.
+
+The display uses the existing pins, 8 MHz SPI, 256×144 canvas and 100 ms frame schedule. Audio/network tasks and provisioning are unchanged. Build with `esp32:esp32:esp32s3:CDCOnBoot=cdc,PSRAM=opi,FlashSize=16M` (Hardware CDC default), and upload without erasing all flash. `HELLO` identifies the new revision. Test the eight `FACE` commands, then send `AUTO` to restore web control. Software acknowledgements do not confirm the physical screen image; inspect the TFT.
+
+### Audio edge smoothing (2026-11-18)
+Preserves the new MiniMateFace renderer. FIXED uses a precomputed five-second tone with 100 ms leading and 200 ms trailing silence, plus 80 ms smoothstep edge ramps. Normal speech uses 100 ms leading and 250 ms trailing silence and 40 ms smoothstep ramps; the existing DMA drain and cancellation checks remain. The extra leading silence adds 100 ms before sound. These changes target boundary clicks; audible acceptance still needs listening.
+
+### Precomputed speech output
+Downloaded mono PCM is CRC-checked, then expanded backwards in one PSRAM allocation to interleaved stereo with the existing silence/ramp treatment. Playback submits precomputed 250 ms blocks without per-sample processing; cancellation is checked between writes (queued DMA adds up to about 160 ms). The diagnostic cache is limited to buffers of at most 11 seconds including padding, leaving room for a new 60-second allocation. Longer speech plays normally but is not retained for REPLAY. Buffer construction was checked against an independent out-of-place reference, including short and 60-second inputs. Sound quality still requires listening.
+
+### High-pass listening comparison
+`REPLAY HP` creates a temporary 150 Hz first-order high-pass copy of the cached stereo PCM. It leaves the original cache and ordinary speech unchanged, with no normalization, compression, or gain boost. Both versions can be played in DIAG A with Wi-Fi off and screen refresh frozen. Clipping count is logged. A host check of the actual filter function verified unchanged source data, matching channels, and gains of 0.316 at 50 Hz, 0.700 at 150 Hz and 0.970 at 1 kHz.

@@ -7,6 +7,7 @@ let token, deviceId = localStorage.getItem('minimate-device') || '', currentStat
 let recorder, stream, chunks=[], recordingTimer, countdown, turn=0, controller, timerStarted, status, modelsProfile='', modelLoading=false;
 let neuralAudio, neuralUrl, robotPlayback=false;
 let capture=null, captureStage='idle', stopping=false;
+let savingWake=false, wakeEnabled=false, wakeDevice='', wakeName='Jarvis', wakeGreeting='How can I help you, sir?';
 let autoBackendUrl='';
 let serialPort, serialReader, serialWriter, boardId='', serialTask, serialBuffer='', resolveConfig;
 const memoryUI=createMemoryUI({api,renderHistory:restoreHistory,isBusy:()=>working||stopping,onReady:()=>buttons()});
@@ -25,9 +26,15 @@ async function api(path, options={}) {
   const res=await fetch('/api'+path,{...options,headers}); const data=await res.json();
   if(!res.ok)throw new Error(data.error || '请求失败'); return data;
 }
-function setFace(state){currentState=state;$('face').dataset.state=state;faceRenderer.setState(state);$('faceLabel').textContent=labels[state];}
+let manualPreview=false;
+function setFace(state){if(currentState===state && $('face').dataset.state===state)return;currentState=state;$('face').dataset.state=state;faceRenderer.setState(state);$('faceLabel').textContent=labels[state];}
 async function state(state){setFace(state);if(deviceId)await api('/state',{method:'POST',json:{id:deviceId,state}});}
 function buttons(){
+  if(working)manualPreview=false;
+  if($('robotMic'))$('robotMic').disabled=working || stopping || !status?.sttReady;
+  $('wake').disabled=!wakeEnabled && (savingWake || working || stopping || !deviceId || !status?.sttReady || !status?.session?.sharing || !$('model').value);
+  $('wake').textContent=wakeEnabled?'关闭免按键对话':'开启免按键对话';
+  $('saveWake').disabled=$('wakeGreeting').disabled=$('wakeName').disabled=savingWake||working||wakeEnabled||!deviceId;
   $('record').disabled=working || stopping || !status?.sttReady;
   $('record').hidden=recording;$('stopRecord').hidden=!recording;
   const capturing=['requesting','recording','transcribing'].includes(captureStage);
@@ -68,6 +75,14 @@ async function refresh(){
     for(const d of status.devices)sel.add(new Option(d.name+' · '+(d.online?'在线':'离线'),d.id));
     if(deviceId && !status.devices.some(d=>d.id===deviceId)){deviceId='';localStorage.removeItem('minimate-device');}
     sel.value=deviceId;const d=status.devices.find(d=>d.id===deviceId);
+    if(!working && status.busy)manualPreview=false;
+    if(d?.online && ((!working && !manualPreview) || captureStage==='robot')){
+      const shown=captureStage==='robot'?d.desired:d.applied;
+      if(labels[shown])setFace(shown);
+    }
+    if(wakeDevice!==deviceId||wakeName!==(d?.wakeName||'Jarvis')||wakeGreeting!==(d?.wakeGreeting??'How can I help you, sir?')){
+      wakeGreeting=d?.wakeGreeting??'How can I help you, sir?';$('wakeGreeting').value=wakeGreeting;wakeDevice=deviceId;wakeName=d?.wakeName||'Jarvis';$('wakeName').value=wakeName;
+    }
     $('deviceBadge').textContent=d?(d.online?'Wi-Fi 在线':'设备离线'):'未关联设备';$('deviceBadge').className='tag'+(d?.online?' online':'');
     $('ack').textContent=d?.online?`实机已回报：${labels[d.applied] || d.applied}`:d?'等待设备通过 Wi-Fi 上线':'网页预览 · 尚无实机连接';
     if(status.hosts.length){
@@ -93,13 +108,14 @@ async function refresh(){
     buttons();
   }catch(e){$('deviceBadge').textContent='服务未连接';notice('本地服务不可用，请启动 MiniMate。');}
 }
-async function finish(id){if(id!==turn)return;working=false;recording=false;phase('准备就绪');$('timer').textContent='最长 60 秒';buttons();try{await state('IDLE');}catch{} }
+async function finish(id,followup=false){if(id!==turn)return;working=false;recording=false;phase('准备就绪');$('timer').textContent='最长 60 秒';buttons();if(wakeEnabled){void listenForWake(followup);return;}try{await state('IDLE');}catch{} }
 function cleanupMic(session=capture){
   if(!session)return;
   clearTimeout(session.timer);clearInterval(session.countdown);
   session.stream?.getTracks().forEach(t=>t.stop());
 }
 async function stopAll(){
+  wakeEnabled=false;$('wakeStatus').textContent='';
   stopping=true;robotPlayback=false;++turn;controller?.abort();stopNeural();speechSynthesis.cancel();
   const old=capture;capture=null;captureStage='idle';
   if(old?.recorder?.state==='recording'){old.recorder.onstop=null;old.recorder.stop();}
@@ -109,7 +125,7 @@ async function stopAll(){
   finally{stopping=false;buttons();}
 }
 function stopNeural(){if(neuralAudio){neuralAudio.onended=neuralAudio.onerror=neuralAudio.onplaying=null;neuralAudio.pause();neuralAudio.removeAttribute('src');neuralAudio.load();neuralAudio=undefined;}if(neuralUrl){URL.revokeObjectURL(neuralUrl);neuralUrl=undefined;}}
-async function playNeural(text,id,voice){
+async function playNeural(text,id,voice,followup){
   const robotId=$('audioOutput').value!=='computer'?deviceId:'';
   controller=new AbortController();phase('正在合成自然语音');await state('THINKING');
   try{
@@ -124,8 +140,11 @@ async function playNeural(text,id,voice){
         if(!d.online)phase('连接暂时中断，等待重连并重试语音');
         if(d.audio?.id!==jobId)throw new Error('机器人播放任务已失效，请重新播放。');
         if(d.online && ['queued','downloading'].includes(d.audio.status))phase('正在下载语音；中断后会自动重试');
-        if(d.online && d.audio.status==='playing'){setFace('SPEAKING');phase('机器人正在说话');}
-        if(d.audio.status==='done'){robotPlayback=false;await finish(id);return;}
+        if(d.online && d.audio.status==='playing'){
+          setFace('SPEAKING');phase('机器人正在说话');
+          if(followup && wakeEnabled){await listenForWake(true,jobId);return;}
+        }
+        if(d.audio.status==='done'){robotPlayback=false;await finish(id,followup);return;}
         if(['error','expired','cancelled'].includes(d.audio.status))throw new Error('机器人播放未完成：'+d.audio.status);
         await new Promise((resolve,reject)=>{const signal=controller.signal;const abort=()=>{clearTimeout(timer);reject(new DOMException('Aborted','AbortError'));};const timer=setTimeout(()=>{signal.removeEventListener('abort',abort);resolve();},500);signal.addEventListener('abort',abort,{once:true});});
       }
@@ -134,16 +153,16 @@ async function playNeural(text,id,voice){
     const blob=await res.blob();if(id!==turn)return;
     stopNeural();neuralUrl=URL.createObjectURL(blob);neuralAudio=new Audio(neuralUrl);
     neuralAudio.onplaying=()=>{if(id===turn){phase('正在播放');state('SPEAKING').catch(e=>notice(e.message));}};
-    neuralAudio.onended=()=>{if(id===turn){stopNeural();finish(id);}};
+    neuralAudio.onended=()=>{if(id===turn){stopNeural();finish(id,followup);}};
     neuralAudio.onerror=()=>{if(id===turn){stopNeural();notice('播放失败，请点击再听一次。');finish(id);}};
     await neuralAudio.play();
   }catch(e){if(id===turn){robotPlayback=false;if(robotId)await api('/stop',{method:'POST',json:{id:robotId}}).catch(()=>{});stopNeural();notice(e.name==='NotAllowedError'?'浏览器阻止了自动播放，请点击再听一次。':e.message);await finish(id);}}
 }
-async function play(text,id){
+async function play(text,id,followup=false){
   const clean=text.replace(/\[([^\]]+)\]\(https?:[^)]+\)/g,'$1').replace(/https?:\/\/\S+|[^]*/g,'').replace(/[*#`]/g,'');
   const chosen=$('voice').value;
   if($('audioOutput').value!=='computer' && deviceId && (!chosen.startsWith('neural:') || /[\u3400-\u9fff]/.test(clean))){notice('机器人当前使用 Fable / George 英语音色。中文或系统音色请切换电脑扬声器。');await finish(id);return;}
-  if(chosen.startsWith('neural:') && !/[\u3400-\u9fff]/.test(clean))return playNeural(clean,id,chosen.slice(7));
+  if(chosen.startsWith('neural:') && !/[\u3400-\u9fff]/.test(clean))return playNeural(clean,id,chosen.slice(7),followup);
   if(chosen.startsWith('neural:'))notice('这款英式音色用于英语；本次中文回复使用系统普通话音色。');
   if(!('speechSynthesis' in window)){notice('当前浏览器不支持系统朗读，回复文字已保留。');await finish(id);return;}
   phase('准备播放');
@@ -153,7 +172,7 @@ async function play(text,id){
   u.rate=Number($('voiceRate').value);u.pitch=1;
   let began=false;let timer=setTimeout(()=>{if(id===turn){speechSynthesis.cancel();notice('浏览器未开始朗读，请点击回答下方的「再听一次」。');finish(id);}},10000);
   u.onstart=()=>{if(id!==turn)return;began=true;clearTimeout(timer);timer=setTimeout(()=>{if(id===turn){speechSynthesis.cancel();notice('朗读超时，已停止。');finish(id);}},90000);phase('正在播放');state('SPEAKING').catch(e=>notice(e.message));};
-  u.onend=()=>{clearTimeout(timer);finish(id);};u.onerror=()=>{clearTimeout(timer);if(id===turn){notice(began?'朗读已中断。':'朗读未能开始，请点击「再听一次」。');finish(id);}};
+  u.onend=()=>{clearTimeout(timer);finish(id,followup);};u.onerror=()=>{clearTimeout(timer);if(id===turn){notice(began?'朗读已中断。':'朗读未能开始，请点击「再听一次」。');finish(id);}};
   speechSynthesis.speak(u);
 }
 async function reply(text,id){
@@ -173,7 +192,9 @@ async function reply(text,id){
   }catch(e){if(content.textContent)caption.textContent='MINIMATE · 未完成';else preview.remove();throw e;}
   const {text:answer,citations=[],searched=false}=result;
   if(id!==turn)return;
-  history=[...messages,{role:'assistant',content:answer}];removeWelcome();message('assistant',answer,citations,searched);if(result.memoryChanged)await memoryUI.reload();await play(result.speechText||answer,id);
+  history=[...messages,{role:'assistant',content:answer}];removeWelcome();message('assistant',answer,citations,searched);if(result.memoryChanged)await memoryUI.reload();const spoken=result.speechText||answer;
+  const asksQuestion=/[?？][\s"'”’）)\]*_]*$/u.test(spoken.trim());
+  await play(spoken,id,wakeEnabled && asksQuestion);
 }
 $('send').onclick=async()=>{
   const text=$('draft').value.trim();if(!text || working || stopping)return;captureStage='idle';
@@ -213,6 +234,61 @@ async function startRecording(){
     session.timer=setTimeout(()=>{if(id===turn && rec.state==='recording')rec.stop();},60000);
   }catch(e){cleanupMic(session);if(id===turn){capture=null;captureStage='idle';notice(e.message);await finish(id);}}
 }
+if($('robotMic'))$('robotMic').onclick=async()=>{
+  if(working || stopping)return;
+  const id=++turn;working=true;controller=new AbortController();buttons();
+  captureStage='robot';setFace('LISTENING');phase('正在录音，可以说话（6 秒）');
+  try{
+    const {text}=await api('/robot-transcribe',{method:'POST',json:{id:deviceId},signal:controller.signal});
+    if(id!==turn)return;
+    $('draft').value=[$('draft').value.trim(),text].filter(Boolean).join('\n');
+    captureStage='review';phase('请确认文字后发送');$('draft').focus();
+  }catch(e){if(id===turn){notice(e.message);phase('录音未完成');}}
+  finally{if(id===turn){working=false;if(captureStage==='robot')captureStage='idle';setFace('IDLE');buttons();}}
+};
+$('saveWake').onclick=async()=>{
+  try{
+    savingWake=true;buttons();$('wakeStatus').textContent='正在准备唤醒应答';
+    const {name,greeting}=await api('/wake-name',{method:'POST',json:{id:deviceId,name:$('wakeName').value.trim(),greeting:$('wakeGreeting').value.trim(),voice:$('voice').value.replace('neural:',''),speed:Number($('voiceRate').value),volume:Number($('robotVolume').value)}});
+    wakeGreeting=greeting;$('wakeGreeting').value=greeting;wakeName=name;$('wakeName').value=name;$('wakeStatus').textContent='Hey '+name;
+  }catch(e){notice(e.message);$('wakeStatus').textContent='';}finally{savingWake=false;buttons();}
+};
+async function listenForWake(followup=false,afterAudioId=0){
+  const id=++turn;working=true;controller=new AbortController();buttons();notice();
+  try{
+    if(!afterAudioId)phase('正在连接机器人麦克风');
+    const res=await fetch('/api/wake',{method:'POST',headers:{'X-MiniMate-Token':token,'Content-Type':'application/json'},body:JSON.stringify({id:deviceId,followup,afterAudioId}),signal:controller.signal});
+    if(!res.ok)throw new Error((await res.json()).error);
+    let question=null,buffer='';const decoder=new TextDecoder();
+    const reader=res.body.getReader();
+    try{while(true){
+      const {value,done}=await reader.read();if(done)break;
+      buffer+=decoder.decode(value,{stream:true});let n;
+      while((n=buffer.indexOf('\n'))>=0){
+        const e=JSON.parse(buffer.slice(0,n));buffer=buffer.slice(n+1);
+        if(id!==turn)return;
+        if(e.error)throw new Error(e.error);
+        if(e.stage==='ready'){robotPlayback=false;setFace('IDLE');phase('等待唤醒');$('wakeStatus').textContent='Hey '+e.name+' …';}
+        if(e.stage==='detected'){setFace('LISTENING');phase('正在聆听');}
+        if(e.stage==='greeting'){setFace('SPEAKING');phase('正在播放唤醒应答');}
+        if(e.stage==='followup'){robotPlayback=false;setFace('LISTENING');phase('请直接回答');$('wakeStatus').textContent='正在等你回答（7 秒）';}
+        if(e.stage==='voice'){phase('已听到你的回答');$('wakeStatus').textContent='正在收音';}
+        if(e.stage==='transcribing'){setFace('THINKING');phase('Whisper 正在转写');}
+        if(e.stage==='question')question=e.text;
+      }
+    }}finally{reader.releaseLock();}
+    if(id!==turn)return;
+    if(question===null)throw new Error('唤醒连接中断。');
+    if(question){removeWelcome();message('user',question);await reply(question,id);}
+    else await finish(id);
+  }catch(e){if(id===turn){robotPlayback=false;wakeEnabled=false;notice(e.message);await finish(id);}}
+}
+$('wake').onclick=async()=>{
+  if(wakeEnabled){await stopAll();return;}
+  if(working||stopping)return;
+  if($('wakeName').value.trim()!==wakeName||$('wakeGreeting').value.trim()!==wakeGreeting){notice('请先保存唤醒设置。');return;}
+  wakeEnabled=true;await listenForWake();
+};
 $('record').onclick=startRecording;
 $('stopRecord').onclick=()=>{if(capture?.recorder?.state==='recording'){recording=false;captureStage='transcribing';buttons();capture.recorder.stop();}};
 $('restartRecord').onclick=async()=>{if(stopping)return;await stopAll();$('draft').value='';await startRecording();};
@@ -223,8 +299,8 @@ $('clear').onclick=()=>memoryUI.clear();
 $('login').onclick=async()=>{try{await api('/login',{method:'POST',json:{reconsent:status?.session?.status==='connected'}});await refresh();}catch(e){notice(e.message);}};
 $('cancelLogin').onclick=async()=>{await api('/cancel-login',{method:'POST'});await refresh();};
 $('logout').onclick=async()=>{try{await api('/logout',{method:'POST'});history=[];await refresh();}catch(e){notice(e.message);}};
-$('deviceSelect').onchange=async()=>{if(deviceId)await api('/state',{method:'POST',json:{id:deviceId,state:'IDLE'}}).catch(()=>{});deviceId=$('deviceSelect').value;localStorage.setItem('minimate-device',deviceId);await state(currentState);refresh();};
-for(const b of document.querySelectorAll('[data-face]'))b.onclick=()=>state(b.dataset.face).catch(e=>notice(e.message));
+$('deviceSelect').onchange=async()=>{if(deviceId)await api('/state',{method:'POST',json:{id:deviceId,state:'IDLE'}}).catch(()=>{});deviceId=$('deviceSelect').value;localStorage.setItem('minimate-device',deviceId);manualPreview=false;refresh();};
+for(const b of document.querySelectorAll('[data-face]'))b.onclick=()=>{manualPreview=true;state(b.dataset.face).catch(e=>notice(e.message));};
 $('pairOpen').onclick=()=>$('pairDialog').showModal();
 async function closeSerial(){resolveConfig?.(false);resolveConfig=undefined;try{await serialReader?.cancel();await serialTask;serialWriter?.releaseLock();await serialPort?.close();}catch{}serialReader=serialWriter=serialPort=undefined;}
 $('pairClose').onclick=async()=>{await closeSerial();$('pairDialog').close();};
@@ -237,7 +313,7 @@ $('serialConnect').onclick=async()=>{
     await closeSerial();boardId='';$('provision').disabled=true;
     serialPort=await navigator.serial.requestPort();await serialPort.open({baudRate:115200});
     serialWriter=serialPort.writable.getWriter();serialReader=serialPort.readable.getReader();serialBuffer='';
-    serialTask=(async()=>{const decoder=new TextDecoder();try{while(true){const {value,done}=await serialReader.read();if(done)break;serialBuffer+=decoder.decode(value,{stream:true});let n;while((n=serialBuffer.indexOf('\n'))>=0){const line=serialBuffer.slice(0,n).trim();serialBuffer=serialBuffer.slice(n+1);if(line.startsWith('MM_HELLO ')){const b=JSON.parse(line.slice(9));if(['minimate-wifi-v1','minimate-final-v1'].includes(b.firmware) && /^MM-[A-F0-9]{12}$/.test(b.id)){boardId=b.id;$('serialStatus').textContent=`已识别 ${b.chip} · ${b.id}`;$('provision').disabled=false;}}if(line.startsWith('MM_NET ')){const n=JSON.parse(line.slice(7));$('serialStatus').textContent=!n.configured?'USB 已识别，尚未保存配网':n.wifi_status!==3?`配网已保存，尚未连上路由器（状态 ${n.wifi_status}，原因 ${n.disconnect_reason}）`:n.http_code===200?`Wi-Fi 已连接，电脑服务已连通 · ${n.ip}`:`Wi-Fi 已连接（${n.ip}），电脑服务未连通（HTTP ${n.http_code}）`;}
+    serialTask=(async()=>{const decoder=new TextDecoder();try{while(true){const {value,done}=await serialReader.read();if(done)break;serialBuffer+=decoder.decode(value,{stream:true});let n;while((n=serialBuffer.indexOf('\n'))>=0){const line=serialBuffer.slice(0,n).trim();serialBuffer=serialBuffer.slice(n+1);if(line.startsWith('MM_HELLO ')){const b=JSON.parse(line.slice(9));if(['minimate-wifi-v1','minimate-final-v1','minimate-final-face-v2'].includes(b.firmware) && /^MM-[A-F0-9]{12}$/.test(b.id)){boardId=b.id;$('serialStatus').textContent=`已识别 ${b.chip} · ${b.id}`;$('provision').disabled=false;}}if(line.startsWith('MM_NET ')){const n=JSON.parse(line.slice(7));$('serialStatus').textContent=!n.configured?'USB 已识别，尚未保存配网':n.wifi_status!==3?`配网已保存，尚未连上路由器（状态 ${n.wifi_status}，原因 ${n.disconnect_reason}）`:n.http_code===200?`Wi-Fi 已连接，电脑服务已连通 · ${n.ip}`:`Wi-Fi 已连接（${n.ip}），电脑服务未连通（HTTP ${n.http_code}）`;}
 if(line==='MM_CONFIG_OK')resolveConfig?.(true);if(line.startsWith('MM_ERROR')){$('pairError').textContent=line;resolveConfig?.(false);}}if(serialBuffer.length>4096)serialBuffer='';}}catch{$('serialStatus').textContent='USB 已断开';}finally{serialReader?.releaseLock();}})();
     $('serialStatus').textContent='等待 MiniMate Wi-Fi 固件回报…';
     await serialWrite('HELLO');setTimeout(()=>{if(serialWriter && !boardId)serialWrite('HELLO').catch(()=>{});},1800);
@@ -270,4 +346,4 @@ $('voice').onchange=()=>localStorage.setItem('minimate-neural-voice',$('voice').
 $('previewVoice').onclick=()=>{if(!working){working=true;buttons();play('Good evening. Everything is ready. Tell me what you have in mind, and we will take it from there.',++turn);}};
 token=(await (await fetch('/bootstrap')).json()).token;
 await refresh();setInterval(refresh,1800);
-setInterval(()=>{if(deviceId && !robotPlayback && currentState!=='IDLE')api('/state',{method:'POST',json:{id:deviceId,state:currentState}}).catch(()=>{});},3000);
+setInterval(()=>{if(deviceId && (working||manualPreview) && captureStage!=='robot' && !robotPlayback && currentState!=='IDLE')api('/state',{method:'POST',json:{id:deviceId,state:currentState}}).catch(()=>{});},3000);

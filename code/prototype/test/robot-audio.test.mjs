@@ -20,17 +20,17 @@ test('robot jobs require ownership, acknowledge actual playback, cancel, expire 
  const poll=(b={})=>fetch(d+'/device/poll',{method:'POST',headers:{Authorization:'Bearer '+pair.token,'Content-Type':'application/json'},body:JSON.stringify({id:pair.id,applied:'IDLE',protocol:2,...b})});
  const audio=(id,p=pair)=>fetch(d+'/device/audio/'+id,{headers:{Authorization:'Bearer '+p.token,'X-MiniMate-Device':p.id}});
  const status=async()=> (await(await fetch(u+'/api/status',{headers:{'X-MiniMate-Token':token}})).json()).devices.find(x=>x.id===pair.id);
- const speak=()=>post('/speech',{text:'Hello',voice:'bm_fable',speed:1,deviceId:pair.id});
- assert.equal((await speak()).status,409);await poll();const job=await(await speak()).json();assert.equal(job.output,'robot');assert.equal(job.durationMs,100);
+ const speak=(extra={})=>post('/speech',{text:'Hello',voice:'bm_fable',speed:1,deviceId:pair.id,...extra});
+ assert.equal((await speak()).status,409);await poll();const job=await(await speak({comparePCM:true})).json();assert.equal(job.output,'robot');assert.equal(job.durationMs,100);
  assert.equal(await(await poll()).text(),`THINKING|${job.jobId}`);assert.equal((await audio(job.jobId,other)).status,404);assert.equal((await audio(job.jobId,{id:pair.id,token:'bad'})).status,401);
- const download=await audio(job.jobId);const pcm=Buffer.from(await download.arrayBuffer());assert.equal(download.headers.get('x-audio-crc32'),pcmCRC(pcm));assert.equal(pcm.readInt16LE(0),1200);
+ const download=await audio(job.jobId);const pcm=Buffer.from(await download.arrayBuffer());assert.equal(download.headers.get('x-audio-crc32'),pcmCRC(pcm));assert.equal(pcm.readInt16LE(0),1200);assert.deepEqual(Buffer.from(job.pcmBase64,'base64'),pcm);assert.equal(job.pcmCRC,pcmCRC(pcm));
  // A temporary network outage must retain the same unplayed job and identical PCM.
  clock+=15000;assert.equal((await status()).online,false);assert.equal((await status()).audio.status,'downloading');
  assert.match(await(await poll({audioId:job.jobId,audioStatus:'downloading'})).text(),new RegExp(`\\|${job.jobId}$`));
  assert.deepEqual(Buffer.from(await(await audio(job.jobId)).arrayBuffer()),pcm);
  await poll({audioId:job.jobId,audioStatus:'playing',applied:'SPEAKING'});assert.equal((await status()).audio.status,'playing');assert.equal((await speak()).status,409);
  await poll({audioId:job.jobId,audioStatus:'done'});assert.equal((await status()).audio.status,'done');assert.equal((await audio(job.jobId)).status,404);
- const second=await(await speak()).json();await post('/stop',{id:pair.id});assert.equal(await(await poll({audioId:second.jobId,audioStatus:'playing'})).text(),'IDLE|0');assert.equal((await status()).audio.status,'cancelled');assert.equal((await audio(second.jobId)).status,404);
+ const second=await(await speak()).json();assert.equal(second.pcmBase64,undefined);await post('/stop',{id:pair.id});assert.equal(await(await poll({audioId:second.jobId,audioStatus:'playing'})).text(),'IDLE|0');assert.equal((await status()).audio.status,'cancelled');assert.equal((await audio(second.jobId)).status,404);
  await speak();clock+=121000;await poll();assert.equal((await status()).audio.status,'expired');
  await poll({protocol:1});assert.equal((await speak()).status,409);
  }finally{await app.close();await rm(root,{recursive:true,force:true});}
