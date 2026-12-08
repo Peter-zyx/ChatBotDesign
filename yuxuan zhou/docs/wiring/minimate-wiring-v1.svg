@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1780" viewBox="0 0 1600 1780">
+<rect x="0" y="0" width="1600" height="1780" rx="0" fill="#F5F7FA" stroke="#F5F7FA"/>
+<text x="45" y="64" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="34" fill="#152A3A">MiniMate · 屏幕 + 麦克风 + 功放 + 喇叭接线图</text>
+<text x="45" y="104" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="21" fill="#4D6273">台架原型 v1  |  RESET = GPIO21，MISO = GPIO18  |  按引脚文字连接，不按图中位置数针脚</text>
+<rect x="30" y="130" width="1540" height="605" rx="14" fill="#FFFFFF" stroke="#D7E0E7"/>
+<text x="55" y="177" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="27" fill="#152A3A">01   3.3 V 分电与公共地</text>
+<text x="55" y="211" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="21" fill="#4D6273">屏幕 VCC 保持直连；第二个 3V3 经面包板分给屏幕 LED 和麦克风 VDD。</text>
+<rect x="65" y="240" width="315" height="335" rx="14" fill="#EAF2FC" stroke="#D7E0E7"/>
+<text x="85" y="280" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="25" fill="#152A3A">ESP32-S3 N16R8</text>
+<text x="85" y="314" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="19" fill="#4D6273">Mac USB → 开发板 USB</text>
+<text x="90" y="372" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="22" fill="#C53948">3V3①</text>
+<text x="90" y="447" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="22" fill="#C53948">3V3②</text>
+<text x="90" y="522" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="22" fill="#43546A">GND</text>
+<rect x="610" y="385" width="330" height="180" rx="14" fill="#F1F4F7" stroke="#D7E0E7"/>
+<text x="630" y="413" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="18" fill="#152A3A">面包板：同一段相通电源轨</text>
+<polyline points="635,450 920,450" fill="none" stroke="#C53948" stroke-width="6" stroke-linejoin="round"/>
+<text x="640" y="438" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="18" fill="#C53948">红轨：3.3 V</text>
+<polyline points="635,525 920,525" fill="none" stroke="#43546A" stroke-width="6" stroke-linejoin="round"/>
+<text x="640" y="553" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="18" fill="#43546A">蓝轨：GND</text>
+<rect x="1210" y="250" width="320" height="230" rx="14" fill="#EAF8F5" stroke="#D7E0E7"/>
+<text x="1230" y="289" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="24" fill="#152A3A">ILI9341 屏幕</text>
+<text x="1230" y="371" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="21" fill="#C53948">VCC</text>
+<text x="1230" y="446" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="21" fill="#C53948">LED</text>
+<polyline points="380,365 1210,365" fill="none" stroke="#C53948" stroke-width="4" stroke-linejoin="round"/>
+<text x="655" y="354" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="19" fill="#C53948">母对母直连 · 3.3 V</text>
+<polyline points="380,440 535,440 535,450 635,450" fill="none" stroke="#C53948" stroke-width="4" stroke-linejoin="round"/>
+<polyline points="920,450 1080,450 1080,440 1210,440" fill="none" stroke="#C53948" stroke-width="4" stroke-linejoin="round"/>
+<polyline points="380,515 550,515 550,525 635,525" fill="none" stroke="#43546A" stroke-width="4" stroke-linejoin="round"/>
+<rect x="1210" y="540" width="320" height="150" rx="14" fill="#EFF7FD" stroke="#D7E0E7"/>
+<text x="1230" y="576" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="23" fill="#152A3A">INMP441 麦克风</text>
+<text x="1230" y="631" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="21" fill="#C53948">VDD / VCC</text>
+<polyline points="920,450 1035,450 1035,625 1210,625" fill="none" stroke="#C53948" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="920" cy="450" r="6" fill="#C53948"/>
+<text x="65" y="626" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="21" fill="#43546A">公共地轨连接：屏幕 GND、麦克风 GND、麦克风 L/R、外部 5 V 电源负极。</text>
+<text x="65" y="660" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="19" fill="#4D6273">屏幕 GND 可保留已验证的直连；ESP32 的其他 GND 再接公共地轨，两者是同一个地。</text>
+<text x="65" y="702" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="19" fill="#4D6273">电源轨中间可能断开；红蓝标记只是标识，不代表自动供电。两个 3V3 来自同一路稳压电源。</text>
+<rect x="30" y="755" width="1540" height="465" rx="14" fill="#FFFFFF" stroke="#D7E0E7"/>
+<text x="55" y="802" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="27" fill="#152A3A">02   所有数字信号：短母对母线直连</text>
+<text x="55" y="835" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="20" fill="#4D6273">以下 GPIO 是这次方案分配，音频代码必须使用相同编号；屏幕已验证，音频尚待联调。</text>
+<rect x="60" y="860" width="460" height="330" rx="14" fill="#F7FAFD" stroke="#D7E0E7"/>
+<text x="80" y="899" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="24" fill="#1677A8">ESP32 ↔ 屏幕</text>
+<rect x="570" y="860" width="460" height="330" rx="14" fill="#F7FAFD" stroke="#D7E0E7"/>
+<text x="590" y="899" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="24" fill="#1677A8">ESP32 ↔ 麦克风</text>
+<rect x="1080" y="860" width="460" height="330" rx="14" fill="#F7FAFD" stroke="#D7E0E7"/>
+<text x="1100" y="899" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="24" fill="#1677A8">ESP32 → 功放</text>
+<text x="80" y="946" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="21" fill="#1677A8">GPIO10  →  CS</text>
+<text x="80" y="986" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="21" fill="#1677A8">GPIO11  →  SDI / MOSI</text>
+<text x="80" y="1026" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="21" fill="#1677A8">GPIO12  →  SCK</text>
+<text x="80" y="1066" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="21" fill="#152A3A">GPIO13  →  DC</text>
+<text x="80" y="1106" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="21" fill="#152A3A">GPIO21  →  RESET</text>
+<text x="80" y="1146" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="21" fill="#152A3A">GPIO18  ←  SDO / MISO</text>
+<text x="590" y="946" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="21" fill="#1677A8">GPIO4   →  SCK</text>
+<text x="590" y="986" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="21" fill="#1677A8">GPIO5   →  WS</text>
+<text x="590" y="1026" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="21" fill="#1677A8">GPIO6   ←  SD</text>
+<text x="590" y="1066" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="21" fill="#152A3A">L/R → 公共 GND（左声道）</text>
+<text x="590" y="1106" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="21" fill="#152A3A">SD → 100 kΩ → GND¹</text>
+<text x="590" y="1146" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="21" fill="#152A3A">VDD 用 3.3 V；先焊好排针</text>
+<text x="1100" y="946" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="21" fill="#1677A8">GPIO7   →  BCLK</text>
+<text x="1100" y="986" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="21" fill="#1677A8">GPIO15  →  LRC / LRCLK</text>
+<text x="1100" y="1026" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="21" fill="#1677A8">GPIO16  →  DIN</text>
+<text x="1100" y="1066" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="21" fill="#152A3A">VIN、GND：见下方供电图</text>
+<text x="1100" y="1106" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="21" fill="#152A3A">SD / GAIN：板载配置待核对²</text>
+<text x="1100" y="1146" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="21" fill="#152A3A">不是把 ESP32 信号接到喇叭</text>
+<rect x="30" y="1240" width="1540" height="325" rx="14" fill="#FFFFFF" stroke="#D7E0E7"/>
+<text x="55" y="1287" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="27" fill="#152A3A">03   功放电源与喇叭：独立分支，不走面包板长电源轨</text>
+<rect x="65" y="1320" width="330" height="160" rx="14" fill="#FFF4E7" stroke="#D7E0E7"/>
+<text x="85" y="1358" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="23" fill="#C26B12">外部稳压 5 V 电源</text>
+<text x="85" y="1405" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="21" fill="#C53948">+5 V</text>
+<text x="85" y="1458" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="21" fill="#43546A">负极 / GND</text>
+<rect x="670" y="1320" width="310" height="160" rx="14" fill="#FFF4E7" stroke="#D7E0E7"/>
+<text x="690" y="1359" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="24" fill="#C26B12">MAX98357A</text>
+<text x="690" y="1405" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="21" fill="#C53948">VIN</text>
+<text x="690" y="1458" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="21" fill="#43546A">GND</text>
+<polyline points="395,1400 670,1400" fill="none" stroke="#C53948" stroke-width="5" stroke-linejoin="round"/>
+<text x="420" y="1385" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="18" fill="#C53948">可靠电源线直连</text>
+<polyline points="395,1453 670,1453" fill="none" stroke="#43546A" stroke-width="5" stroke-linejoin="round"/>
+<circle cx="470" cy="1453" r="6" fill="#43546A"/>
+<polyline points="470,1453 470,1510" fill="none" stroke="#43546A" stroke-width="4" stroke-linejoin="round"/>
+<text x="300" y="1533" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="18" fill="#43546A">此负极另分一根线 → 公共 GND 轨</text>
+<rect x="1240" y="1320" width="290" height="160" rx="14" fill="#F4F0FF" stroke="#D7E0E7"/>
+<text x="1260" y="1358" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="23" fill="#152A3A">喇叭 4 Ω / 3 W</text>
+<polyline points="980,1400 1240,1400" fill="none" stroke="#168567" stroke-width="4" stroke-linejoin="round"/>
+<text x="1000" y="1389" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="18" fill="#168567">SPK+ → 喇叭 +</text>
+<polyline points="980,1453 1240,1453" fill="none" stroke="#168567" stroke-width="4" stroke-linejoin="round"/>
+<text x="1000" y="1442" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="18" fill="#168567">SPK− → 喇叭 −</text>
+<text x="1025" y="1535" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="20" fill="#C53948">SPK− 不是 GND，不接地！</text>
+<rect x="30" y="1585" width="1540" height="165" rx="14" fill="#FFF9ED" stroke="#E7D5AF"/>
+<text x="55" y="1623" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="23" fill="#152A3A">接线边界与待核对项</text>
+<text x="55" y="1655" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="20" fill="#C53948">外部 +5 V 不接 ESP32 的 5V / 3V3，也不接面包板的 3.3 V 轨。USB 与外部电源只共地。</text>
+<text x="55" y="1690" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="19" fill="#152A3A">¹ 100 kΩ 为 SD 到 GND 的下拉支路，不串在信号线上；模块已装此电阻则无需重复添加。</text>
+<text x="55" y="1725" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="19" fill="#152A3A">² 本图未确认 AITRIP 的 SD 使能 / 声道和 GAIN 跳线；上电前核对实物。麦克风排针必须先焊接。</text>
+</svg>

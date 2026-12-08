@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {writeFile} from 'node:fs/promises';
+import {synthesizeSpeech} from '../speech.mjs';
+const start=Date.now();
+const wav=await synthesizeSpeech('Good evening. What would you like to work on? Tell me what you have in mind, and we can take it from there.','bm_fable',1,AbortSignal.timeout(60000));
+assert.equal(wav.toString('ascii',0,4),'RIFF');assert.equal(wav.readUInt32LE(24),24000);assert.ok(wav.length>48000);
+await writeFile(new URL('../.runtime/previews/fable-app.wav',import.meta.url),wav);
+console.log('Neural WAV OK',wav.length,'bytes',Date.now()-start,'ms');
+const c=new AbortController();const cancelled=synthesizeSpeech('This speech should be cancelled immediately.','bm_fable',1,c.signal);c.abort();
+await assert.rejects(cancelled,{name:'AbortError'});console.log('Cancellation OK');
+const retry=await synthesizeSpeech('Ready when you are.','bm_george',1,AbortSignal.timeout(60000));assert.ok(retry.length>44);console.log('Recovery OK');

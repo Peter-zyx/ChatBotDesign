@@ -1,0 +1,1 @@
+utc,received_utc,device,boot,seq,board_ms,transmit_board_ms,arrival_offset_ms,config_version,light_samples,light_adc,light_filtered_adc,light_enabled,brightness_pct,dark,rest,face,playing,manual,mic_windows,varying_windows,right_windows,active_windows,active_fraction,max_p2p_pcm,max_rms_pcm,edges_lost,edges_offset_code_value,dual_valid

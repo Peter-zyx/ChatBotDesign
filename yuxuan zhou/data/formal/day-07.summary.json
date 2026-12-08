@@ -1,0 +1,17 @@
+{
+  "device": "MiniMate-01",
+  "start_utc": "2026-12-03T21:57:46.000Z",
+  "end_utc": "2026-12-04T21:57:46.000Z",
+  "expected_seconds": 86400,
+  "rows": 0,
+  "dual_valid_seconds": 0,
+  "dual_coverage": 0,
+  "missing_seconds": 86400,
+  "longest_missing_seconds": 86400,
+  "longest_without_valid_pair_seconds": 86400,
+  "heartbeat_seconds": 0,
+  "heartbeat_coverage": 0,
+  "boot_count": 0,
+  "lost_edges": 0,
+  "notes": []
+}

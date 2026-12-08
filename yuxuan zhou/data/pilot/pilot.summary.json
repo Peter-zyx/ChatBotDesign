@@ -1,0 +1,38 @@
+{
+  "device": "MiniMate-01",
+  "start_utc": "2026-11-27T21:22:40.000Z",
+  "end_utc": "2026-11-27T21:52:40.000Z",
+  "expected_seconds": 1800,
+  "rows": 1761,
+  "dual_valid_seconds": 1760,
+  "dual_coverage": 0.9777777777777777,
+  "missing_seconds": 39,
+  "longest_missing_seconds": 16,
+  "longest_without_valid_pair_seconds": 17,
+  "heartbeat_seconds": 1748,
+  "heartbeat_coverage": 0.9711111111111111,
+  "boot_count": 2,
+  "lost_edges": 0,
+  "notes": [
+    {
+      "at": 1795814599340,
+      "description": "Operator chose natural ambient sound and light only. No labelled darkness or speech stimuli."
+    },
+    {
+      "at": 1795814649053,
+      "description": "First firmware sends newest second only; Wi-Fi poll jitter produced visible gaps. Rolling out short retry buffer. Collector restart and board reboot are intentional."
+    },
+    {
+      "at": 1795814715795,
+      "description": "Buffered firmware is running. New boot ID recorded automatically; ten-second RAM history for reconnect, no persistent offline storage."
+    },
+    {
+      "at": 1795815054478,
+      "description": "Controlled Mac collector restart to check that recent seconds survive a short interruption; board remained powered and room unchanged."
+    },
+    {
+      "at": 1795815722487,
+      "description": "Recovery verified: board seconds 377 through 380 arrived together after a 4.4 s gap between receipts. Acquisition seconds remained consecutive."
+    }
+  ]
+}

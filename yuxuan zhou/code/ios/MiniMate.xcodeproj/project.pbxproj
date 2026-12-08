@@ -1,0 +1,575 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		2D915EF32D432BA8B396CC86 /* MiniMateApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 536C6160915838145E2A5FCE /* MiniMateApp.swift */; };
+		7D7D096D6027AB59A2D62278 /* Companion.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90470E3181EE9C4376B04B49 /* Companion.swift */; };
+		9E6D44D7704AAC3A88085011 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = AA1D1DA888D734A20E39C18D /* Localizable.strings */; };
+		A9186CB2F18776E3B3026457 /* SettingsPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6ACF3466D6DAC9C01B9B0958 /* SettingsPage.swift */; };
+		ABAB0048210D653143204878 /* Connection.swift in Sources */ = {isa = PBXBuildFile; fileRef = D28262F481A08043C8B4174E /* Connection.swift */; };
+		B16243D8AF9037BCF8C5949E /* Expressions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 82B955E23118CA3E454FF6C0 /* Expressions.swift */; };
+		B65D159815D7DAB7C612C99C /* face.js in Resources */ = {isa = PBXBuildFile; fileRef = 6B4B7E85CFFB63A09A6C86AA /* face.js */; };
+		B777E11D81EE45482B0AC762 /* Scanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0AB61B0EC35A2F4F63036EB /* Scanner.swift */; };
+		D8AD210AF9B2FABCA2337160 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = D8BE4D2784B9A234E8CC39FA /* InfoPlist.strings */; };
+		DDF46D0191C21379E3C6E3F5 /* CompanionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4891D6590F4F4538D2943527 /* CompanionTests.swift */; };
+		F13AAACC4D03203CAD833A7A /* AppLanguage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83C058A0777D4552427503B4 /* AppLanguage.swift */; };
+		F6EE63E2FBC776CCCE54DB84 /* LanguageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78BA65E92A0C430D4DC9DCE5 /* LanguageTests.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		1435D280B8C89F2A4DD2641D /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 3F3F844BFB2559A4AE2196C8 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 159499EA681EE5F14F113D0B;
+			remoteInfo = MiniMate;
+		};
+		DCBD80B7C4FF9D9B385E1D32 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 3F3F844BFB2559A4AE2196C8 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 159499EA681EE5F14F113D0B;
+			remoteInfo = MiniMate;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		07AA68C47EADCBA4A397B591 /* MiniMateTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = MiniMateTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		3E8EADB427FC53D1B1D8B29B /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
+		4891D6590F4F4538D2943527 /* CompanionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompanionTests.swift; sourceTree = "<group>"; };
+		52C4AF1E39B86A26757B868B /* MiniMate.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = MiniMate.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		536C6160915838145E2A5FCE /* MiniMateApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MiniMateApp.swift; sourceTree = "<group>"; };
+		648FF62EBA98C73C3CF993B3 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
+		6ACF3466D6DAC9C01B9B0958 /* SettingsPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsPage.swift; sourceTree = "<group>"; };
+		6B4B7E85CFFB63A09A6C86AA /* face.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = face.js; sourceTree = "<group>"; };
+		73E23A0A6EE94A02A6C61655 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/Localizable.strings"; sourceTree = "<group>"; };
+		78BA65E92A0C430D4DC9DCE5 /* LanguageTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LanguageTests.swift; sourceTree = "<group>"; };
+		82B955E23118CA3E454FF6C0 /* Expressions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Expressions.swift; sourceTree = "<group>"; };
+		83C058A0777D4552427503B4 /* AppLanguage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLanguage.swift; sourceTree = "<group>"; };
+		8AC6B4A9EA2F5C8E949E1505 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		8DFFD96566868B2AEA1DEBFE /* MiniMateUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = MiniMateUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		90470E3181EE9C4376B04B49 /* Companion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Companion.swift; sourceTree = "<group>"; };
+		D28262F481A08043C8B4174E /* Connection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Connection.swift; sourceTree = "<group>"; };
+		F0AB61B0EC35A2F4F63036EB /* Scanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Scanner.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		0C209CB64F3B4287E7B8EF07 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				52C4AF1E39B86A26757B868B /* MiniMate.app */,
+				07AA68C47EADCBA4A397B591 /* MiniMateTests.xctest */,
+				8DFFD96566868B2AEA1DEBFE /* MiniMateUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		128BC23400C117DD26622CB7 /* MiniMate */ = {
+			isa = PBXGroup;
+			children = (
+				83C058A0777D4552427503B4 /* AppLanguage.swift */,
+				90470E3181EE9C4376B04B49 /* Companion.swift */,
+				D28262F481A08043C8B4174E /* Connection.swift */,
+				82B955E23118CA3E454FF6C0 /* Expressions.swift */,
+				536C6160915838145E2A5FCE /* MiniMateApp.swift */,
+				F0AB61B0EC35A2F4F63036EB /* Scanner.swift */,
+				6ACF3466D6DAC9C01B9B0958 /* SettingsPage.swift */,
+				D8BE4D2784B9A234E8CC39FA /* InfoPlist.strings */,
+				AA1D1DA888D734A20E39C18D /* Localizable.strings */,
+			);
+			path = MiniMate;
+			sourceTree = "<group>";
+		};
+		5F0EE5522D1503B470946A91 /* MiniMateUITests */ = {
+			isa = PBXGroup;
+			children = (
+				78BA65E92A0C430D4DC9DCE5 /* LanguageTests.swift */,
+			);
+			path = MiniMateUITests;
+			sourceTree = "<group>";
+		};
+		70D2FFCC24B4F7CE94DBE20A = {
+			isa = PBXGroup;
+			children = (
+				128BC23400C117DD26622CB7 /* MiniMate */,
+				F48F77DF98B8F92A7CBB9132 /* MiniMateTests */,
+				5F0EE5522D1503B470946A91 /* MiniMateUITests */,
+				B85F74B3FC54B24EC562C467 /* public */,
+				0C209CB64F3B4287E7B8EF07 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		B85F74B3FC54B24EC562C467 /* public */ = {
+			isa = PBXGroup;
+			children = (
+				6B4B7E85CFFB63A09A6C86AA /* face.js */,
+			);
+			name = public;
+			path = ../prototype/public;
+			sourceTree = "<group>";
+		};
+		F48F77DF98B8F92A7CBB9132 /* MiniMateTests */ = {
+			isa = PBXGroup;
+			children = (
+				4891D6590F4F4538D2943527 /* CompanionTests.swift */,
+			);
+			path = MiniMateTests;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		159499EA681EE5F14F113D0B /* MiniMate */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 1F108613C2CC29CE151A2AF9 /* Build configuration list for PBXNativeTarget "MiniMate" */;
+			buildPhases = (
+				5F79D51835B84CFC523453A6 /* Sources */,
+				3BFC3F3CFA308E7AC587BEC8 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = MiniMate;
+			packageProductDependencies = (
+			);
+			productName = MiniMate;
+			productReference = 52C4AF1E39B86A26757B868B /* MiniMate.app */;
+			productType = "com.apple.product-type.application";
+		};
+		422CAAF29131C6839F90813D /* MiniMateTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A900FA09724DE3127AC57479 /* Build configuration list for PBXNativeTarget "MiniMateTests" */;
+			buildPhases = (
+				EF6B0F6689F024AAA87EA382 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				6C15A498162F3A55A79FB503 /* PBXTargetDependency */,
+			);
+			name = MiniMateTests;
+			packageProductDependencies = (
+			);
+			productName = MiniMateTests;
+			productReference = 07AA68C47EADCBA4A397B591 /* MiniMateTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		5AEEACBDD19044081EF256ED /* MiniMateUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 339C39782BA737A1238E3B23 /* Build configuration list for PBXNativeTarget "MiniMateUITests" */;
+			buildPhases = (
+				C389F8C2B9B88328CE4976A2 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				1BDD8EDC4607B73C6006CCE2 /* PBXTargetDependency */,
+			);
+			name = MiniMateUITests;
+			packageProductDependencies = (
+			);
+			productName = MiniMateUITests;
+			productReference = 8DFFD96566868B2AEA1DEBFE /* MiniMateUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		3F3F844BFB2559A4AE2196C8 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					5AEEACBDD19044081EF256ED = {
+						TestTargetID = 159499EA681EE5F14F113D0B;
+					};
+				};
+			};
+			buildConfigurationList = 74F27743CABB08BA57AB952B /* Build configuration list for PBXProject "MiniMate" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+				"zh-Hans",
+			);
+			mainGroup = 70D2FFCC24B4F7CE94DBE20A;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 0C209CB64F3B4287E7B8EF07 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				159499EA681EE5F14F113D0B /* MiniMate */,
+				422CAAF29131C6839F90813D /* MiniMateTests */,
+				5AEEACBDD19044081EF256ED /* MiniMateUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		3BFC3F3CFA308E7AC587BEC8 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D8AD210AF9B2FABCA2337160 /* InfoPlist.strings in Resources */,
+				9E6D44D7704AAC3A88085011 /* Localizable.strings in Resources */,
+				B65D159815D7DAB7C612C99C /* face.js in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		5F79D51835B84CFC523453A6 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F13AAACC4D03203CAD833A7A /* AppLanguage.swift in Sources */,
+				7D7D096D6027AB59A2D62278 /* Companion.swift in Sources */,
+				ABAB0048210D653143204878 /* Connection.swift in Sources */,
+				B16243D8AF9037BCF8C5949E /* Expressions.swift in Sources */,
+				2D915EF32D432BA8B396CC86 /* MiniMateApp.swift in Sources */,
+				B777E11D81EE45482B0AC762 /* Scanner.swift in Sources */,
+				A9186CB2F18776E3B3026457 /* SettingsPage.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C389F8C2B9B88328CE4976A2 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F6EE63E2FBC776CCCE54DB84 /* LanguageTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		EF6B0F6689F024AAA87EA382 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				DDF46D0191C21379E3C6E3F5 /* CompanionTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		1BDD8EDC4607B73C6006CCE2 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 159499EA681EE5F14F113D0B /* MiniMate */;
+			targetProxy = 1435D280B8C89F2A4DD2641D /* PBXContainerItemProxy */;
+		};
+		6C15A498162F3A55A79FB503 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 159499EA681EE5F14F113D0B /* MiniMate */;
+			targetProxy = DCBD80B7C4FF9D9B385E1D32 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin PBXVariantGroup section */
+		AA1D1DA888D734A20E39C18D /* Localizable.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				3E8EADB427FC53D1B1D8B29B /* en */,
+				73E23A0A6EE94A02A6C61655 /* zh-Hans */,
+			);
+			name = Localizable.strings;
+			sourceTree = "<group>";
+		};
+		D8BE4D2784B9A234E8CC39FA /* InfoPlist.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				8AC6B4A9EA2F5C8E949E1505 /* en */,
+				648FF62EBA98C73C3CF993B3 /* zh-Hans */,
+			);
+			name = InfoPlist.strings;
+			sourceTree = "<group>";
+		};
+/* End PBXVariantGroup section */
+
+/* Begin XCBuildConfiguration section */
+		2A9B18156A7A5238B73D36F4 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		3BF5C4C002D3638C1B8C2420 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.minimate.companion.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/MiniMate.app/MiniMate";
+			};
+			name = Release;
+		};
+		5BC413108D52B6F4F6C07C03 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CURRENT_PROJECT_VERSION = 3;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = MiniMate;
+				INFOPLIST_KEY_NSCameraUsageDescription = "扫描 Mac 上的二维码以配对 MiniMate。";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "连接同一 Wi-Fi 上的 Mac，查看对话并控制 MiniMate。";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.2;
+				PRODUCT_BUNDLE_IDENTIFIER = app.minimate.companion;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		6EFD68B7FA29A5AE0C35213A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		A1CB6314D644C258EE770EE3 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.minimate.companion.uitests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = MiniMate;
+			};
+			name = Release;
+		};
+		BEEE975F9E5BB791E0D51264 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.minimate.companion.uitests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = MiniMate;
+			};
+			name = Debug;
+		};
+		F38DCCD5C34D943B68220279 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.minimate.companion.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/MiniMate.app/MiniMate";
+			};
+			name = Debug;
+		};
+		F5888BE186185C43207C9CEB /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CURRENT_PROJECT_VERSION = 3;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = MiniMate;
+				INFOPLIST_KEY_NSCameraUsageDescription = "扫描 Mac 上的二维码以配对 MiniMate。";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "连接同一 Wi-Fi 上的 Mac，查看对话并控制 MiniMate。";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.2;
+				PRODUCT_BUNDLE_IDENTIFIER = app.minimate.companion;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		1F108613C2CC29CE151A2AF9 /* Build configuration list for PBXNativeTarget "MiniMate" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F5888BE186185C43207C9CEB /* Debug */,
+				5BC413108D52B6F4F6C07C03 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		339C39782BA737A1238E3B23 /* Build configuration list for PBXNativeTarget "MiniMateUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BEEE975F9E5BB791E0D51264 /* Debug */,
+				A1CB6314D644C258EE770EE3 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		74F27743CABB08BA57AB952B /* Build configuration list for PBXProject "MiniMate" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6EFD68B7FA29A5AE0C35213A /* Debug */,
+				2A9B18156A7A5238B73D36F4 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		A900FA09724DE3127AC57479 /* Build configuration list for PBXNativeTarget "MiniMateTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F38DCCD5C34D943B68220279 /* Debug */,
+				3BF5C4C002D3638C1B8C2420 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 3F3F844BFB2559A4AE2196C8 /* Project object */;
+}

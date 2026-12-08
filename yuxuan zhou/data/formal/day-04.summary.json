@@ -1,0 +1,30 @@
+{
+  "device": "MiniMate-01",
+  "start_utc": "2026-11-30T21:57:46.000Z",
+  "end_utc": "2026-12-01T21:57:46.000Z",
+  "expected_seconds": 86400,
+  "rows": 80137,
+  "dual_valid_seconds": 80137,
+  "dual_coverage": 0.927511574074074,
+  "missing_seconds": 6263,
+  "longest_missing_seconds": 6263,
+  "longest_without_valid_pair_seconds": 6263,
+  "heartbeat_seconds": 13369,
+  "heartbeat_coverage": 0.1547337962962963,
+  "boot_count": 2,
+  "lost_edges": 0,
+  "notes": [
+    {
+      "at": 1796130639094,
+      "description": "Flash acquisition paused. Enclosure installation requested by operator."
+    },
+    {
+      "at": 1796130671120,
+      "description": "Enclosure installation pause confirmed. Final acquisition timestamp 2026-12-01 13:10:43 GMT. Board-reported 223398 records this boot match 223398 archived; zero pending, zero write errors."
+    },
+    {
+      "at": 1796136907836,
+      "description": "Flash acquisition resumed. Robot returned to original position after housing and display tests."
+    }
+  ]
+}

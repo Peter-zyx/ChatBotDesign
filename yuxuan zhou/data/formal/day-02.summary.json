@@ -1,0 +1,22 @@
+{
+  "device": "MiniMate-01",
+  "start_utc": "2026-11-28T21:57:46.000Z",
+  "end_utc": "2026-11-29T21:57:46.000Z",
+  "expected_seconds": 86400,
+  "rows": 86380,
+  "dual_valid_seconds": 86379,
+  "dual_coverage": 0.9997569444444444,
+  "missing_seconds": 20,
+  "longest_missing_seconds": 20,
+  "longest_without_valid_pair_seconds": 21,
+  "heartbeat_seconds": 41797,
+  "heartbeat_coverage": 0.48376157407407405,
+  "boot_count": 2,
+  "lost_edges": 0,
+  "notes": [
+    {
+      "at": 1795907305679,
+      "description": "Operator reported moving the robot to a new location. Exact move time and locations not supplied. New boot 253d438ac24e482d observed; both sensors checked after restart."
+    }
+  ]
+}
