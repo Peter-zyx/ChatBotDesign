@@ -1,41 +1,25 @@
-# MiniMate — GPT 语音桌面机器人
+# MiniMate
 
-两人 SIOT 课程项目。当前原型使用 ESP32-S3、表情屏、麦克风、功放和 Mac 服务完成语音对话。独立云端运行属于后续目标。
+MiniMate is an ESP32-S3 desktop robot for hands-free conversation. Its face shows when it is listening or speaking. Ambient light controls the brightness of its face, and light and sound together determine when it displays its resting expression. A Mac handles speech processing and the web interface. A paired iPhone can display the conversation.
 
-**[Functions by Peter — 当前功能、头部接线和测试步骤](docs/functions-by-peter.md)**
+## Yuxuan Zhou’s coursework
 
-## 从这里开始
+**[Open the individual submission](yuxuan%20zhou/README.md)** for the implementation, environmental recordings in CSV format, CAD revisions and instructions for reproducing the report figures.
 
-> 采购更新：[下单前复核](bom/purchase-check.md)。原B01主板链接暂缓，需确认PSRAM版本；其余器件按复核条件分批采购。
+| Material | Files |
+| --- | --- |
+| Robot and companion software | [ESP32-S3 firmware](yuxuan%20zhou/code/firmware/MiniMate_Final), [Mac service and web app](yuxuan%20zhou/code/prototype), [iPhone app](yuxuan%20zhou/code/ios) |
+| Sensor data | [Formal study](yuxuan%20zhou/data/formal), [merged CSV download](yuxuan%20zhou/data/formal/week-01.csv.gz), [pilot](yuxuan%20zhou/data/pilot) |
+| Analysis | [Script used to reproduce the report results](yuxuan%20zhou/code/analysis/report_results.py) |
+| Mechanical and electrical design | [Editable Fusion CAD](yuxuan%20zhou/cad/cad), [printable exports](yuxuan%20zhou/cad/exports), [wiring schematic](yuxuan%20zhou/docs/wiring/MiniMate-Schematic.pdf) |
 
-- **[完整项目设计与讨论总结](docs/project-plan.md)**：需求、架构、BOM、尺寸、装配、课程要求、分工及验收清单。
-- **[BOM 与采购说明](bom/README.md)**：Excel、CSV、Amazon UK 直接链接和预算缺项。
-- **[模型与尺寸](model/README.md)**：当前2.8英寸方案的各部位占位和设计约束。
-- **[软件目录](code/README.md)**：ESP32 固件、Supabase 后端、dashboard、数据分析。
-- **[交付计划](docs/delivery-plan.md)**：内部目标2026年12月1日完成，满足12月2日前完成的要求。
+## 团队设计记录
 
-## 仓库结构
+项目的早期方案、采购记录和协作资料保留在原目录中。
 
-```text
-ChatBotDesign/
-├── README.md
-├── model/                    # 结构、尺寸、CAD 和打印文件
-│   ├── cad/                  # 可编辑 CAD 源文件
-│   └── exports/              # 经版本标记的 STEP/STL 等导出
-├── code/
-│   ├── firmware/             # ESP32-S3 固件
-│   ├── backend/              # Supabase Edge Functions 与数据库迁移
-│   ├── dashboard/            # 浏览器监控和设置界面
-│   └── analysis/             # 传感器融合与对话性能分析
-├── bom/                      # 采购表、生成脚本、预算说明
-└── docs/                     # 完整设计、交付计划、协作记录
-```
-
-## 初期设计范围（历史计划）
-
-按住按钮说话、松开后机器人回答；屏幕显示倾听/思考/说话状态，头部可左右转动。ToF 距离与麦克风声学特征自动记录约一周，对比单传感器与融合策略。先通过面包板验证，再焊独立焊盘洞洞板并装壳。
-
-暂缓内置电池、原生手机 App、双轴头部、唤醒词和全双工打断。具体方案与尚待确认事项见完整设计，计划不能视作已实现功能。
+- [完整设计与分工](docs/project-plan.md)和[交付计划](docs/delivery-plan.md)
+- [BOM 与预算](bom/README.md)和[采购复核](bom/purchase-check.md)
+- [头部接线与测试步骤](docs/functions-by-peter.md)、[结构设计记录](model/README.md)和[早期软件方案](code/README.md)
 
 ## 协作约定
 
